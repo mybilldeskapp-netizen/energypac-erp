@@ -181,7 +181,7 @@ const LOGO=()=>`<img class="logo" src="${$('#login .logo').src}" alt="Energypac"
 
 /* ---------- shared Firestore storage ---------- */
 const KEY='eel-demo-v3';
-const FIREBASE_CONFIG=(window.EEL_CONFIG&&window.EEL_CONFIG.firebase)||{apiKey:'AIzaSyBItU4UA24vOp_kitnIV5-VP1DlBiArPt4',authDomain:'energypacindia-erp.firebaseapp.com',projectId:'energypacindia-erp',storageBucket:'energypacindia-erp.firebasestorage.app',messagingSenderId:'68579118698',appId:'1:68579118698:web:a1eedf8c9ea5adb780c413',measurementId:'G-V3Z4RFBD4C'};
+const FIREBASE_CONFIG=window.EEL_CONFIG&&window.EEL_CONFIG.firebase;
 const SHARED_COLLECTION='eel_shared_data';
 let db={data:{},hs:['39073010','39073090','39095000','73181500','83021010','85359090','85369010','85369090','85444999','85469090'],rates:{BDT:0.72,EUR:102,GBP:116,INR:1,USD:93},ticker:'',co:{name:'ENERGYPAC ENGINEERING LIMITED',address:'PLOT NO. 22, KB BLOCK, 4TH FLOOR, SECTOR-III, SALT LAKE',city:'KOLKATA',state:'WEST BENGAL',stateCode:'19',country:'INDIA',pin:'700098',iec:'0205015794',gst:'19AABCE4975G1ZE',pan:'AABCE4975G',lut:'AD190426013339Z',lutDate:'2026-04-20',fcrn:'F06234',phone:'033 3544 7199',email:'energypackolkata@gmail.com',email2:'eel@energypacindia.in',bank:'',acno:'',ifsc:''},users:[{id:'admin',name:'Admin',role:'Admin',menus:[],view:false,active:true}]};
 db.hs=Array.isArray(db.hs)?db.hs.map(x=>typeof x==='object'?(x.code||x.no||''):x).filter(c=>/^\d{8}$/.test(c)):[];
@@ -272,7 +272,7 @@ async function writeCloud(){
 async function startCloud(){
  cloudStatus('connecting');
  if(!window.firebase||!firebase.firestore)throw new Error('Firebase SDK could not be loaded. Open this page while connected to the internet.');
- if(!FIREBASE_CONFIG.projectId)throw new Error('Firebase project configuration is missing.');
+ if(!FIREBASE_CONFIG||!FIREBASE_CONFIG.projectId)throw new Error('Firebase project configuration is missing.');
  if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
  else if(firebase.app().options.projectId!==FIREBASE_CONFIG.projectId)throw new Error('Firebase initialized with a different project. Reload the page after clearing the old app cache.');
  firestore=firebase.firestore();
@@ -677,15 +677,14 @@ function showItcPicker(input,prefix){
  if(!matches.length&&!exact)return;
  const d=document.createElement('dialog');
  d.className='itcPicker';
- d.innerHTML=exact?`<h3>ITC HS ${hsDots(prefix)}</h3>${matches.length?matches.map(code=>{
+ const rows=matches.map(code=>{
   const formatted=code.slice(0,4)+'.'+code.slice(4,6)+'.'+code.slice(6);
   const desc=tariffDesc(code);
-  return`<button type="button" class="itcMatch" data-code="${esc(code)}"><b>${esc(formatted)}</b>${desc?`<span class="itcDesc">${esc(desc)}</span>`:''}<span class="itcStatus">✓ Found in the Indian Customs Tariff list</span></button>`;
- }).join(''):`<div class="itcStatus invalid">✗ Not found in the Tariff list. It will be cleared.</div>`}:`<h3>ITC HS Code (tap to select)</h3>${matches.map(code=>{
-  const formatted=code.slice(0,4)+'.'+code.slice(4,6)+'.'+code.slice(6);
-  const desc=tariffDesc(code);
-  return`<button type="button" class="itcMatch" data-code="${esc(code)}"><b>${esc(formatted)}</b>${desc?`<span class="itcDesc">${esc(desc)}</span>`:''}</button>`;
- }).join('')}`;
+  return '<button type="button" class="itcMatch" data-code="'+esc(code)+'"><b>'+esc(formatted)+'</b>'+(desc?'<span class="itcDesc">'+esc(desc)+'</span>':'')+(exact?'<span class="itcStatus">✓ Found in the Indian Customs Tariff list</span>':'')+'</button>';
+ }).join('');
+ const heading=exact?'<h3>ITC HS '+hsDots(prefix)+'</h3>':'<h3>ITC HS Code (tap to select)</h3>';
+ const empty=exact&&!matches.length?'<div class="itcStatus invalid">✗ Not found in the Tariff list. It will be cleared.</div>':'';
+ d.innerHTML=heading+rows+empty;
  document.body.appendChild(d);
  d.show();
  const rect=input.getBoundingClientRect();
