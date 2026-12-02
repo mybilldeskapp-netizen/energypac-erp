@@ -1,12 +1,12 @@
 /* Optional settings for the stand-alone version */
 window.EEL_CONFIG={
   firebase:{
-    apiKey:'AIzaSyDwPHleuMS8ojeGQVBSJkCjUyk9RItleLo',
-    authDomain:'energypac-erp-9c50f.firebaseapp.com',
-    projectId:'energypac-erp-9c50f',
-    storageBucket:'energypac-erp-9c50f.firebasestorage.app',
-    messagingSenderId:'923038135939',
-    appId:'1:923038135939:web:904991da13e6db8e008db6',
-    measurementId:'G-PH1RL3LSVG'
+    apiKey:'AIzaSyBItU4UA24vOp_kitnIV5-VP1DlBiArPt4',
+    authDomain:'energypacindia-erp.firebaseapp.com',
+    projectId:'energypacindia-erp',
+    storageBucket:'energypacindia-erp.firebasestorage.app',
+    messagingSenderId:'68579118698',
+    appId:'1:68579118698:web:a1eedf8c9ea5adb780c413',
+    measurementId:'G-V3Z4RFBD4C'
   }
 };

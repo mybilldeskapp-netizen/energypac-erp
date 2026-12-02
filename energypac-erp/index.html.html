@@ -181,7 +181,7 @@ const LOGO=()=>`<img class="logo" src="${$('#login .logo').src}" alt="Energypac"
 
 /* ---------- shared Firestore storage ---------- */
 const KEY='eel-demo-v3';
-const FIREBASE_CONFIG=(window.EEL_CONFIG&&window.EEL_CONFIG.firebase)||{apiKey:'AIzaSyDwPHleuMS8ojeGQVBSJkCjUyk9RItleLo',authDomain:'energypac-erp-9c50f.firebaseapp.com',projectId:'energypac-erp-9c50f',storageBucket:'energypac-erp-9c50f.firebasestorage.app',messagingSenderId:'923038135939',appId:'1:923038135939:web:904991da13e6db8e008db6',measurementId:'G-PH1RL3LSVG'};
+const FIREBASE_CONFIG=(window.EEL_CONFIG&&window.EEL_CONFIG.firebase)||{apiKey:'AIzaSyBItU4UA24vOp_kitnIV5-VP1DlBiArPt4',authDomain:'energypacindia-erp.firebaseapp.com',projectId:'energypacindia-erp',storageBucket:'energypacindia-erp.firebasestorage.app',messagingSenderId:'68579118698',appId:'1:68579118698:web:a1eedf8c9ea5adb780c413',measurementId:'G-V3Z4RFBD4C'};
 const SHARED_COLLECTION='eel_shared_data';
 let db={data:{},hs:['39073010','39073090','39095000','73181500','83021010','85359090','85369010','85369090','85444999','85469090'],rates:{BDT:0.72,EUR:102,GBP:116,INR:1,USD:93},ticker:'',co:{name:'ENERGYPAC ENGINEERING LIMITED',address:'PLOT NO. 22, KB BLOCK, 4TH FLOOR, SECTOR-III, SALT LAKE',city:'KOLKATA',state:'WEST BENGAL',stateCode:'19',country:'INDIA',pin:'700098',iec:'0205015794',gst:'19AABCE4975G1ZE',pan:'AABCE4975G',lut:'AD190426013339Z',lutDate:'2026-04-20',fcrn:'F06234',phone:'033 3544 7199',email:'energypackolkata@gmail.com',email2:'eel@energypacindia.in',bank:'',acno:'',ifsc:''},users:[{id:'admin',name:'Admin',role:'Admin',menus:[],view:false,active:true}]};
 db.hs=Array.isArray(db.hs)?db.hs.map(x=>typeof x==='object'?(x.code||x.no||''):x).filter(c=>/^\d{8}$/.test(c)):[];
