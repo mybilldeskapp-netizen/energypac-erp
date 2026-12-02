@@ -85,8 +85,12 @@ tr.del td{text-decoration:line-through;color:#999}
 @media(max-width:560px){#dk .d4{grid-template-columns:minmax(0,1fr)}#dk{padding:8px}.dhead input,.dhead select{width:100%}}
 dialog{border:0;border-radius:12px;padding:16px;width:min(760px,94vw);max-height:86vh;margin:auto;box-shadow:0 12px 50px #0006}dialog td{white-space:pre-wrap;vertical-align:top}
 dialog.itcPicker{position:fixed;width:min(620px,92vw);max-height:260px;margin:0;inset:auto;overflow:auto;padding:12px}
-dialog.itcPicker h3{margin:0 0 8px;font-size:16px}
+dialog.itcPicker h3{margin:0 0 8px;font-size:18px;font-weight:700}
 dialog.itcPicker .itcMatch{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #e6e9ef;background:#fff;padding:9px 10px;color:#222;cursor:pointer;white-space:normal;line-height:1.35}
+dialog.itcPicker .itcMatch b{display:block;font-size:16px;margin-bottom:2px}
+dialog.itcPicker .itcDesc{display:block;font-size:14px}
+dialog.itcPicker .itcStatus{display:block;margin-top:5px;color:#137333;font-weight:700}
+dialog.itcPicker .itcStatus.invalid{color:#b3261e}
 dialog.itcPicker .itcMatch:hover,dialog.itcPicker .itcMatch:focus{background:#eef3ff}
 label.pick{display:inline-flex;gap:6px;align-items:center;cursor:pointer}label.pick>input{margin:0}.grid>label.full{grid-column:1/-1}
 table.box{width:100%;table-layout:fixed;border-collapse:collapse;white-space:normal;font-size:11px;margin:0}table.box col{width:2.0833%}.box td{border:1px solid #000;padding:2px 4px;vertical-align:top;color:#000;overflow-wrap:break-word;line-height:1.35}.box.join{margin-top:-1px}table.box.tax{font-size:9.5px}.box.tax td{padding:2px 1px}.box.tax .big{font-size:15px}.box tr:first-child td{border-top:1px solid #000}.box .c{text-align:center}.box .n{text-align:right}.box .big,.big{font-size:15px;font-weight:700}.box .sky{background:#d6e6f5}.box .blu{color:#1b3f7a}
@@ -136,7 +140,7 @@ table.pt{white-space:normal;font-size:inherit;margin:0 0 8px;width:100%}.pt th,.
 <g fill="#fff" opacity=".85" font-family="system-ui,sans-serif" font-weight="700" font-size="26" letter-spacing="6" text-anchor="middle"><text x="720" y="788">MERCHANT TRADE • IMPORT • EXPORT</text></g>
 </svg>
 <div class="lcard">
-<div class="lleft"><svg class="deco" viewBox="0 0 400 200" aria-hidden="true"><path d="M10 200V130h24v70M48 200V150h24v50M86 200V100h24v100M124 200V60h24v140M162 200V110h24v90" fill="#fff"/><path d="M0 140L50 100 90 120 160 40 230 70 300 10" stroke="#fff" fill="none" stroke-width="3"/></svg><img class="brandMark" src="logo.png" alt="Energypac logo"><h2>Energypac Engineering Limited</h2><div class="s">Trading Software • My Bill Desk</div><h3>Powering Smart Trading &amp; Billing</h3>
+<div class="lleft"><svg class="deco" viewBox="0 0 400 200" aria-hidden="true"><path d="M10 200V130h24v70M48 200V150h24v50M86 200V100h24v100M124 200V60h24v140M162 200V110h24v90" fill="#fff"/><path d="M0 140L50 100 90 120 160 40 230 70 300 10" stroke="#fff" fill="none" stroke-width="3"/></svg><img class="brandMark logo" src="logo.png" alt="Energypac logo"><h2>Energypac Engineering Limited</h2><div class="s">Trading Software • My Bill Desk</div><h3>Powering Smart Trading &amp; Billing</h3>
 <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z"/><path d="M8 12l3 3 5-6"/></svg>Secure &amp; Reliable ERP Platform</div>
 <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-6M10 21v-9M16 21v-7M21 21V9M3 11l6-5 4 3 7-6M15 3h5v5"/></svg>Real-time Billing &amp; Inventory Management</div>
 <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21v-7h4v7M10 21V9h4v12M17 21V4h4v17"/></svg>Data-driven Insights &amp; Analytics Dashboard</div>
@@ -162,6 +166,7 @@ table.pt{white-space:normal;font-size:inherit;margin:0 0 8px;width:100%}.pt th,.
 </div></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="js/config.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -176,7 +181,7 @@ const LOGO=()=>`<img class="logo" src="${$('#login .logo').src}" alt="Energypac"
 
 /* ---------- shared Firestore storage ---------- */
 const KEY='eel-demo-v3';
-const FIREBASE_CONFIG={apiKey:'AIzaSyDwPHleuMS8ojeGQVBSJkCjUyk9RItleLo',authDomain:'energypac-erp-9c50f.firebaseapp.com',projectId:'energypac-erp-9c50f',storageBucket:'energypac-erp-9c50f.firebasestorage.app',messagingSenderId:'923038135939',appId:'1:923038135939:web:904991da13e6db8e008db6',measurementId:'G-PH1RL3LSVG'};
+const FIREBASE_CONFIG=(window.EEL_CONFIG&&window.EEL_CONFIG.firebase)||{apiKey:'AIzaSyDwPHleuMS8ojeGQVBSJkCjUyk9RItleLo',authDomain:'energypac-erp-9c50f.firebaseapp.com',projectId:'energypac-erp-9c50f',storageBucket:'energypac-erp-9c50f.firebasestorage.app',messagingSenderId:'923038135939',appId:'1:923038135939:web:904991da13e6db8e008db6',measurementId:'G-PH1RL3LSVG'};
 const SHARED_COLLECTION='eel_shared_data';
 let db={data:{},hs:['39073010','39073090','39095000','73181500','83021010','85359090','85369010','85369090','85444999','85469090'],rates:{BDT:0.72,EUR:102,GBP:116,INR:1,USD:93},ticker:'',co:{name:'ENERGYPAC ENGINEERING LIMITED',address:'PLOT NO. 22, KB BLOCK, 4TH FLOOR, SECTOR-III, SALT LAKE',city:'KOLKATA',state:'WEST BENGAL',stateCode:'19',country:'INDIA',pin:'700098',iec:'0205015794',gst:'19AABCE4975G1ZE',pan:'AABCE4975G',lut:'AD190426013339Z',lutDate:'2026-04-20',fcrn:'F06234',phone:'033 3544 7199',email:'energypackolkata@gmail.com',email2:'eel@energypacindia.in',bank:'',acno:'',ifsc:''},users:[{id:'admin',name:'Admin',role:'Admin',menus:[],view:false,active:true}]};
 db.hs=Array.isArray(db.hs)?db.hs.map(x=>typeof x==='object'?(x.code||x.no||''):x).filter(c=>/^\d{8}$/.test(c)):[];
@@ -196,7 +201,18 @@ const cloneData=o=>JSON.parse(JSON.stringify(o));
 const recordDocId=(bucket,id)=>'r_'+encodeURIComponent(bucket)+'_'+encodeURIComponent(String(id));
 function cloudDocuments(){
  const state=cloneData(db);delete state.data;
+ delete state.hs;
+ delete state.hsDesc;
  const docs={state:{kind:'state',value:state}};
+ const hsChunks=[];
+ for(let i=0;i<(db.hs||[]).length;i+=1000)hsChunks.push((db.hs||[]).slice(i,i+1000));
+ hsChunks.forEach((codes,index)=>docs['tariff_codes_'+index]={kind:'tariffCodes',index,values:codes});
+ if(!hsChunks.length)docs['tariff_codes_0']={kind:'tariffCodes',index:0,values:[]};
+ const hsDescChunks=[];
+ const descEntries=Object.entries(db.hsDesc||{});
+ for(let i=0;i<descEntries.length;i+=500)hsDescChunks.push(Object.fromEntries(descEntries.slice(i,i+500)));
+ hsDescChunks.forEach((values,index)=>docs['tariff_desc_'+index]={kind:'tariffDescriptions',index,values});
+ if(!hsDescChunks.length)docs['tariff_desc_0']={kind:'tariffDescriptions',index:0,values:{}};
  Object.entries(db.data||{}).forEach(([bucket,rows])=>(rows||[]).forEach((row,order)=>{
   if(row&&row.id!==undefined&&row.id!==null)docs[recordDocId(bucket,row.id)]={kind:'record',bucket,id:String(row.id),order:order,value:row};
  }));
@@ -204,13 +220,18 @@ function cloudDocuments(){
 }
 function hydrateCloud(snapshot){
  const next={data:{}};
+ const hsCodes=[],hsDescriptions={};
  snapshot.forEach(doc=>{
   const value=doc.data();
   if(doc.id==='state'&&value.kind==='state'&&value.value)Object.assign(next,value.value);
+  else if(value.kind==='tariffCodes'&&Array.isArray(value.values))hsCodes.push({index:value.index||0,values:value.values});
+  else if(value.kind==='tariffDescriptions'&&value.values&&typeof value.values==='object')Object.assign(hsDescriptions,value.values);
   else if(value.kind==='record'&&value.bucket&&value.value){
    (next.data[value.bucket]||(next.data[value.bucket]=[])).push({order:value.order||0,value:value.value});
   }
  });
+ if(hsCodes.length){hsCodes.sort((a,b)=>a.index-b.index);next.hs=hsCodes.flatMap(x=>x.values.map(tariffCode).filter(c=>/^\d{8}$/.test(c)));}
+ if(Object.keys(hsDescriptions).length||hsCodes.length)next.hsDesc=hsDescriptions;
  Object.keys(next.data).forEach(bucket=>next.data[bucket].sort((a,b)=>a.order-b.order).forEach((item,index)=>next.data[bucket][index]=item.value));
  db=Object.assign({},db,next,{data:next.data});
  db.data=db.data||{};
@@ -251,7 +272,9 @@ async function writeCloud(){
 async function startCloud(){
  cloudStatus('connecting');
  if(!window.firebase||!firebase.firestore)throw new Error('Firebase SDK could not be loaded. Open this page while connected to the internet.');
+ if(!FIREBASE_CONFIG.projectId)throw new Error('Firebase project configuration is missing.');
  if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+ else if(firebase.app().options.projectId!==FIREBASE_CONFIG.projectId)throw new Error('Firebase initialized with a different project. Reload the page after clearing the old app cache.');
  firestore=firebase.firestore();
  const ref=firestore.collection(SHARED_COLLECTION),initial=await ref.get();
  if(initial.empty){
@@ -288,6 +311,7 @@ const uniq=a=>[...new Set(a.filter(Boolean))];
 const names=(n,k)=>()=>uniq(live(n).map(x=>x[k]));
 const rate=c=>num(db.rates[c])||1;
 let user=db.users[0], page='Dashboard', editing=null;
+const busy=()=>editing!==null||!!document.querySelector('dialog[open]')||!!$('#main input:focus, #main select:focus, #main textarea:focus');
 
 /* ---------- menu ---------- */
 const MENU=[['📊','Dashboard',[]],
@@ -317,7 +341,7 @@ const logisticsTruck=F(['vehicle|Truck No.','lr|LR No.','lrdate|LR Date|date','l
 const TERMS=['Production Time: Within 60 days from the date of L/C','Mode of Shipment: By Road','Time of Shipment: within 70 Days after the date of L/C','Partial Shipment: Allowed','Transhipment: Allowed','Period of Documents Presentation: Within 21 days after the date of Shipment','Packing Specification: Export standard road worthy packing would be used','Tolerance: ± 5% On Qty & Value','PI Validity : Upto','Insurance: To be covered by the applicant'].map(term=>({term}));
 const PI={cols:['no','date','client','inc','currency','total','costing'],
  f:F(['no|Proforma Invoice No. (e.g. 30 R)*','date|Date|date','lc|LC & Date','exporter|Exporter / Manufacturer|ro',S('client','Client Name*',clients,{tall:1}),'consignee|Consignee|addr','applicant|Applicant / Notify / Importer|addr',S('costing','Costing Ref No.',names('Costing','no')),'precarriage|Pre-carriage by','receipt|Place of Receipt by Pre-carriage',S('origin','Country of Origin',COUNTRY),'dest|Final Destination','loadport|Port of Loading','discharge|Port of Discharge','delivery|Terms of Delivery','payterm|Terms of Payment',S('currency','Currency',CUR),'rate|Rate to INR|num','freight|Total Freight Amount (FC) - print only|num',{k:'bankdet',l:'Advising Bank Details',t:'area',half:1},{k:'remarks',l:'Reference / Remarks',t:'area',half:1}]),
- items:[PROD(),...F(['itc|ITC HS Code (India)','hs|HS Code No. (Purchase Country)','qty|Qty|num']),UNITF(),...F(['price|Unit Price|num','total|Total|ro'])],
+ items:[PROD(),...F(['itc|ITC HS Code (India)','hs|HS Code No. (Sales Country)','qty|Qty|num']),UNITF(),...F(['price|Unit Price|num','total|Total|ro'])],
  items2:F(['term|Term']),items2Title:'Terms & Conditions',items2Add:'+ Add Term',
  def:{currency:'USD',exporter:'ENERGYPAC ENGINEERING LTD',consignee:'CONSIGNED TO THE ORDER OF L/C ISSUING BANK',precarriage:'By Road',receipt:'Any Place of India',origin:'India',dest:'DHAKA/BANGLADESH',loadport:'Any Place/Any Port of India',discharge:'BENAPOLE LAND PORT, BANGLADESH',delivery:'CPT BENAPOLE BY ROAD, BANGLADESH',payterm:'By 100% irrevocable L/C at sight',items2:TERMS},
  pick:{currency:fillRate,client:r=>!r.applicant||live('Client').some(c=>partyText(c.name)===r.applicant)?{applicant:partyText(r.client)}:{},costing:r=>{const c=find('Costing','no',r.costing);return c?fromCosting(c):{}}},
@@ -347,9 +371,9 @@ const received=(r)=>(r.items2||[]).filter(x=>x.product&&num(x.qty));
 const FORMS={
 'Client / Applicant & Vendor details':{master:1,store:'Party',cols:['name','ptype','trade','country','gst','credit'],
  f:[...F(['name|Party name*']),S('ptype','Party type',['Client','Vendor','Both']),S('trade','Trade type',['Export','Import','Merchant Trade','Domestic (India)']),S('country','Country',COUNTRY),{k:'gst',l:'GST / VAT / Tax ID',hide:r=>r.ptype==='Client'&&['Export','Import','Merchant Trade'].includes(r.trade)},{k:'state',l:'State',hide:r=>r.ptype==='Client'&&['Export','Import','Merchant Trade'].includes(r.trade)},{k:'irc',l:'IRC No.',hide:r=>r.ptype==='Vendor'&&r.trade==='Domestic (India)'},{k:'bin',l:'Importer BIN No.',hide:r=>r.ptype==='Vendor'&&r.trade==='Domestic (India)'},{k:'tin',l:'TIN No.',hide:r=>r.ptype==='Vendor'&&r.trade==='Domestic (India)'},...F(['credit|Credit limit|num','address|Address|area','bank|Bank Name','acno|Account No.','ifsc|IFSC / SWIFT','branch|Branch','bankdet|Bank Account Details|area'])],def:{ptype:'Client',trade:'Export'}},
-'Product details':{master:1,store:'Product',key:'code',cols:['code','name','itc','hs','unit','price'],f:F(['code|Item code*','name|Product name*','itc|ITC HS Code (India)','hs|HS Code No. (Purchase Country)',S('unit','UOM',UNIT),'price|Base price (INR)|num','gstp|GST / duty slab %|num','spec|Specifications|area']),def:{unit:'Nos'}},
+'Product details':{master:1,store:'Product',key:'code',cols:['code','name','itc','hs','unit','price'],f:F(['code|Item code*','name|Product name*','itc|ITC HS Code (India)','hs|HS Code No. (Sales Country)',S('unit','UOM',UNIT),'price|Base price (INR)|num','gstp|GST / duty slab %|num','spec|Specifications|area']),def:{unit:'Nos'}},
 'Transport & C&F details':{master:1,store:'Agent',cols:['name','type','country','contact','mobile'],f:F(['name|Name*',S('type','Type',['Transporter','C&F agent']),S('country','Country',COUNTRY),'address|Address','mobile|Mobile No.','email|E-mail','contact|Contact','bank|Bank Name','bankacno|Bank Account No.','bankdet|Bank Account Details|area']),def:{type:'Transporter',country:'India'}},
-'Requisition':{num:'REQ',f:F(['no|Requisition No.*|ro','date|Date|date',S('trade','Trade Type',['Purchase','Sales']),S('v1','Invite Vendor 1',vendors),S('v2','Invite Vendor 2',vendors),S('v3','Invite Vendor 3',vendors),'dept|Department','needby|Required By|date','remarks|Remarks']),items:[{k:'product',l:'Product',t:'combo',o:products,wide:true},...F(['itc|ITC HS Code (India)','hs|HS Code No. (Purchase Country)']),UNITF(),...F(['qty|Qty|num','note|Note'])],
+'Requisition':{num:'REQ',f:F(['no|Requisition No.*|ro','date|Date|date',S('trade','Trade Type',['Purchase','Sales']),S('v1','Invite Vendor 1',vendors),S('v2','Invite Vendor 2',vendors),S('v3','Invite Vendor 3',vendors),'dept|Department','needby|Required By|date','remarks|Remarks']),items:[{k:'product',l:'Product',t:'combo',o:products,wide:true},...F(['itc|ITC HS Code (India)','hs|HS Code No. (Sales Country)']),UNITF(),...F(['qty|Qty|num','note|Note'])],
  extra:[['Make Quotation','dark',()=>{const q=collect();recalcOn(q);save(()=>{const r=blank('Quotation & Comparison');r.req=q.no;go('Quotation & Comparison');fill({...r,...FORMS[page].pick.req(r)})})}]]},
 'Quotation & Comparison':{num:'QT',cols:['no','date','trade','req','l1','selected'],
  f:F([S('trade','Trade Type*',['Purchase','Sales']),'no|Quotation Ref No.*|ro','date|Date|date',S('req','Requisition No.',names('Requisition','no')),'reqdate|Requisition Date|date',S('ptype','Purchase / Sales Type',['Domestic (India)','Import','Export Leg','Merchant Trade']),S('currency','Currency',CUR),'rate|Rate to INR|num',{k:'v1',l:'Vendor 1',req:true,t:'combo',o:vendors},{k:'v2',l:'Vendor 2',req:true,t:'combo',o:vendors},{k:'v3',l:'Vendor 3',req:true,t:'combo',o:vendors},{k:'selected',l:'Selected Vendor (for PO)',t:'combo',o:vendors},'l1|Lowest Quotation (L1)|ro','delivery|Delivery','payterm|Payment Terms','validity|Quotation Validity','remarks|Remarks']),
@@ -363,7 +387,7 @@ const FORMS={
  extra:[['Make PO','dark',()=>{const q=collect();recalcOn(q);save(()=>{const r={...blank('Purchase Order & Bill'),quote:q.no};go('Purchase Order & Bill');fill({...r,...FORMS[page].pick.quote(r)})})}]]},
 'Purchase Order & Bill':{store:'Purchase Order',cols:['no','date','ptype','vendor','item','total','balance'],labels:{item:'item'},
  f:F([S('ptype','Purchase Type',['Export','Import','Domestic']),S('vendor','Vendor (Selected)*',vendors),S('quote','Quotation Ref No.',names('Quotation & Comparison','no')),'no|Purchase Order No.*','date|PO Date|date','requisitioner|Requisitioner','via|Shipped Via','terms|Terms','gstno|GST No.','lut|LUT No.','gstp|GST %|num','gstamt|GST Amount|ro','shipto|Ship To Address|area','vtax|Vendor Tax Invoices (from receipts below)|ro',S('currency','Currency',CUR),'rate|Rate to INR|num',S('fterms','Freight Terms',['F.O.R','Ex-Works','CIF','CPT']),'freight|Freight Amount|num','orderVal|Order Value (Material)|ro','total|Total Order Value|ro','advp|Advance Payment % (on Order Value)|num','adv|Advance Amount|ro','recVal|Received Material Value|ro','pendVal|Pending Material Value|ro','payable|Payable Value (Received + F.O.R Freight)|ro','paid|Paid so far (Advance + Payments)|ro','balance|Balance Payable|ro','yourRef|Your Ref','attn|Kind Attention','subject|Subject',{k:'poNote',l:'PO Note (Notification / LUT / Destination)',t:'area',full:1},'checkedBy|Checked By','signatory|Authorized Signatory']),
- items:[PROD(),...F(['itc|ITC HS Code (India)','hs|HS Code No. (Purchase Country)']),UNITF(),...F(['qty|Order Qty|num','price|Price|num'])],
+ items:[PROD(),...F(['itc|ITC HS Code (India)','hs|HS Code No. (Sales Country)']),UNITF(),...F(['qty|Order Qty|num','price|Price|num'])],
  items2:[...F(['vtaxNo|Vendor Tax Invoice No.','vdate|Invoice Date|date']),PROD(),...F(['itc|ITC HS Code|ro','qty|Received Qty|num','price|Price|ro','amount|Payable Amount|ro'])],
  items2Title:'Vendor Tax Invoices & Material Received (add one row per invoice / product received)',
  items3:[{k:'name',l:'Term',t:'text'},{k:'details',l:'Details',t:'text'}],items3Title:'Terms & Conditions',items3Add:'+ Add Term',
@@ -398,7 +422,7 @@ const FORMS={
  calc:r=>{r.client=firstLine(r.applicant);r.expDays=r.expiry?days(today(),r.expiry):'';r.shipDays=r.shipby?days(today(),r.shipby):'';r.salesVal=sum(live('Sales Invoice').filter(s=>(r.no&&(s.lcNo||s.ref)===r.no)||(r.pi&&(s.lcNo||s.ref)===r.pi)),s=>num(s.total));r.balance=r2(num(r.value)-r.salesVal);r.lcStatus=(num(r.value)&&r.balance<=0)||(r.shipby&&days(r.shipby,today())>60)?'Closed':r.expiry&&r.expiry<today()?'Expired':'Open'}},
 'Sales Invoice':{cols:['no','date','salesType','client','total','totalInr','lcNo'],
  f:F(['no|Invoice No. & Packing List No.*','date|Invoice Date|date',S('salesType','Sales Type',['Export Leg','Import Leg','Domestic (India)','Merchant Trade']),'invType|Invoice Type|ro',{k:'applicant',l:'Applicant (Client) Name & Address',req:true,t:'addr',newRow:1},'consignee|Consigned to the order of|addr','notify1|Importer / Notify Party 1|addr','notify2|Notify Party 2 (optional)|addr',{k:'client',l:'Client',t:'ro',hide:()=>true},'buyer|Buyers Order No. & Date (= PI No.)|ro',...tradeFields([['contractNo','Contract No.',{t:'area',half:1}],['lcNo','LC No. / Agreement No.',{newRow:1,t:'combo',o:names('LC / Contract','no')}],['lcDate','Date',{t:'date'}],['masterLc','Master LC No.',{t:'text',compact:true}],['irc','IRC No.',{t:'ro'}],['bin','Importer BIN',{t:'ro'}],['tin','TIN',{t:'ro'}],['insurance','Insurance Company Name & Address with Insurance No. & Date',{t:'area',half:1,compact:true}],['contractDate','Contract Date',{t:'date'}]]),'lut|LUT No. & Date','supply|Place of Supply','vessel|Vessel / Flight No.','loadport|Port of Loading','discharge|Port of Discharge','delivery|Place of Delivery','precarriage|Pre-carriage by','receipt|Place of Receipt by Pre-carriage',S('origin','Country of Origin',COUNTRY),'incoterm|Terms of Delivery (Incoterms)','dest|Final Destination',{k:'marks',l:'Marks & Nos / Container No.',t:'area',compact:true},{k:'pkgs',l:'No & Kind of Pkgs',t:'area',compact:true},{...S('currency','Currency',CUR),hide:isExport},{k:'rate',l:'Rate to INR',t:'num',hide:isExport},'freight|Freight (Invoice Currency)|num',{k:'gsttype',l:'GST Type (Tax Invoice)',t:'sel',o:['IGST','SGST + CGST'],hide:isExport,auto:r=>isExport(r)?'':gstRule(r)},{k:'gstp',l:'GST %',t:'num',hide:isExport},{k:'challan',l:'Challan No.',t:'text',hide:isExport},{k:'challanDate',l:'Challan Date',t:'date',hide:isExport},{k:'vehicle',l:'Vehicle No.',t:'text',hide:isExport},{k:'boxdim',l:'Box Dimension',t:'text',hide:isExport},{k:'vendorCode',l:'Vendor Code',t:'text',hide:isExport},S('warehouse','Warehouse (stock out)',['Bonded Warehouse','Main Warehouse','C&F Custody']),'cpt|Total CPT Value|ro','fca|FCA Value (CPT - Freight)|ro','totalInr|Invoice Value (INR)|ro',{k:'narration',l:'Narration',t:'area',half:1}]),
- items:[PROD(),...F(['itc|ITC HS Code (India)','hs|HS Code No. (Purchase Country)']),UNITF(),...F(['qty|Qty|num','price|Unit Price|num','nett|Nett Wt (Kgs)|num','gross|Gross Wt (Kgs)|num','pack|Package'])],
+ items:[PROD(),...F(['itc|ITC HS Code (India)','hs|HS Code No. (Sales Country)']),UNITF(),...F(['qty|Qty|num','price|Unit Price|num','nett|Nett Wt (Kgs)|num','gross|Gross Wt (Kgs)|num','pack|Package'])],
  def:{salesType:'Export Leg',invType:'Commercial Invoice & Packing List',supply:'KOLKATA (INDIA)',vessel:'BY ROAD',loadport:'PETRAPOLE LCS (INDIA)',discharge:'BENAPOLE LAND PORT, BANGLADESH',delivery:'BENAPOLE LAND PORT, BANGLADESH',precarriage:'BY ROAD',receipt:'PETRAPOLE LCS (INDIA)',origin:'India',incoterm:'CPT BENAPOLE BY ROAD, BANGLADESH',dest:'DHAKA/BANGLADESH',warehouse:'Bonded Warehouse',currency:'USD'},
  pick:{currency:fillRate,salesType:r=>({gstp:r.salesType==='Domestic (India)'?18:''}),lcNo:r=>{const{pi:p,lc}=refs(r.lcNo);
   /* an LC with a typed Proforma number still fills the party boxes */
@@ -648,13 +672,19 @@ function fill(r){
 function showItcPicker(input,prefix){
  document.querySelector('dialog.itcPicker')?.remove();
  if(prefix.length<2)return;
+ const exact=prefix.length===8;
  const matches=db.hs.map(tariffCode).filter(code=>code.startsWith(prefix)).slice(0,100);
- if(!matches.length)return;
+ if(!matches.length&&!exact)return;
  const d=document.createElement('dialog');
  d.className='itcPicker';
- d.innerHTML=`<h3>ITC HS Code (tap to select)</h3>${matches.map(code=>{
+ d.innerHTML=exact?`<h3>ITC HS ${hsDots(prefix)}</h3>${matches.length?matches.map(code=>{
   const formatted=code.slice(0,4)+'.'+code.slice(4,6)+'.'+code.slice(6);
-  return`<button type="button" class="itcMatch" data-code="${esc(code)}"><b>${esc(formatted)}</b></button>`;
+  const desc=tariffDesc(code);
+  return`<button type="button" class="itcMatch" data-code="${esc(code)}"><b>${esc(formatted)}</b>${desc?`<span class="itcDesc">${esc(desc)}</span>`:''}<span class="itcStatus">✓ Found in the Indian Customs Tariff list</span></button>`;
+ }).join(''):`<div class="itcStatus invalid">✗ Not found in the Tariff list. It will be cleared.</div>`}:`<h3>ITC HS Code (tap to select)</h3>${matches.map(code=>{
+  const formatted=code.slice(0,4)+'.'+code.slice(4,6)+'.'+code.slice(6);
+  const desc=tariffDesc(code);
+  return`<button type="button" class="itcMatch" data-code="${esc(code)}"><b>${esc(formatted)}</b>${desc?`<span class="itcDesc">${esc(desc)}</span>`:''}</button>`;
  }).join('')}`;
  document.body.appendChild(d);
  d.show();
@@ -894,7 +924,7 @@ function words(v,cur='INR'){
  return((cur==='INR'?w(whole):intl(whole))||'ZERO')+(part?` AND ${part}/100`:'');
 }
 const hsDots=c=>/^\d{8}$/.test(c||'')?`${c.slice(0,4)}.${c.slice(4,6)}.${c.slice(6)}`:c||'';
-const printLabel=l=>String(l||'').replace(/HS Code No\. \(Purchase Country\)/g,'HS Code No.');
+const printLabel=l=>String(l||'').replace(/HS Code No\. \(Sales Country\)/g,'HS Code No.');
 const purchaseCountry=(r,item)=>{
  const product=item&&item.product||r.name||'',code=item&&item.hs||r.hs||'';
  const linkedPo=item&&item.pono?find('Purchase Order','no',item.pono):null;
@@ -1410,25 +1440,31 @@ const MENUS=['Master','Purchase','Sales','Logistics','Inventory','HR','Reports']
 const checks=(pre,sel=[],view=false)=>`<div style="display:flex;gap:14px;flex-wrap:wrap">${MENUS.map(m=>`<label><input type="checkbox" data-m="${m}" class="${pre}"${sel.includes(m)?' checked':''}> ${m}</label>`).join('')}<label><input type="checkbox" class="${pre}v"${view?' checked':''}> View only</label></div>`;
 function settings(){
  const savedTariff=db.hs.map(code=>tariffDesc(code)?`${code} - ${tariffDesc(code)}`:code).join('\n');
- $('#main').innerHTML=`<div class="card" id="itcCard">${LOGO()}<h2>ITC HS Code Tariff List (CEGATE)</h2><p id="hsStatus">Paste one 8-digit code per line. To show its description in forms, add it after a dash or comma (for example: 39073010 - Epoxide resins). Codes loaded now: ${db.hs.length}.</p><label for="hsPaste">Paste codes and descriptions here<textarea id="hsPaste" rows="7" style="height:132px;resize:vertical" placeholder="39073010 - Epoxide resins&#10;39073090, Other">${esc(savedTariff)}</textarea></label><div class="btns"><button type="button" class="btn blue" id="hsSave">💾 Save Tariff List</button><button type="button" class="btn grey" id="hsClear">🧹 Clear List</button></div></div>
+ $('#main').innerHTML=`<div class="card" id="itcCard">${LOGO()}<h2>ITC HS Code Tariff List (ICEGATE)</h2><p id="hsStatus">Paste ITC HS codes, one per line, optionally followed by the description (for example 8481.80.90 Other valves). Codes loaded now: ${db.hs.length}.</p><label for="hsPaste">Paste codes and descriptions here<textarea id="hsPaste" rows="7" style="height:132px;resize:vertical" placeholder="8481.80.90 Other valves&#10;8546.90.10 Other electrical insulators">${esc(savedTariff)}</textarea></label><div class="btns"><button type="button" class="btn blue" id="hsSave">💾 Save Tariff List</button><button type="button" class="btn grey" id="hsClear">🧹 Clear List</button></div></div>
  <div class="card">${LOGO()}<h2>Currency Rates (1 unit = INR)</h2><div class="grid">${Object.entries(db.rates).map(([c,v])=>`<label>${c}<input type="number" step="any" data-rate="${c}" value="${v}"${c==='INR'?' readonly':''}></label>`).join('')}</div></div>
  ${userCards(checks)}`;
  dataCards();companyCard();
  const hsEntries=()=>{
   const entries=new Map();
   for(const line of $('#hsPaste').value.split(/\r?\n/)){
-   const m=line.match(/^\s*(\d{8})(?:\s*(?:[,;|\t]|[-\u2013\u2014])\s*(.*))?\s*$/);
-   if(m)entries.set(m[1],m[2]?m[2].trim():entries.get(m[1])||'');
+   const m=line.match(/^\s*(\d{8}|\d{4}[.\u2011\u2012\u2013\u2014-]\d{2}[.\u2011\u2012\u2013\u2014-]\d{2})(.*)$/);
+   if(m){
+    const code=m[1].replace(/\D/g,'');
+    if(!/^\d{8}$/.test(code))continue;
+    const description=(m[2]||'').replace(/^\s*(?:[,;|\t]|[-\u2013\u2014])\s*/, '').trim();
+    entries.set(code,description||entries.get(code)||'');
+   }
   }
   return entries;
  };
  $('#hsPaste').oninput=()=>{$('#hsStatus').textContent=`Paste one 8-digit code per line, optionally followed by its description. Codes loaded now: ${hsEntries().size}.`};
- $('#hsSave').onclick=()=>{
+ $('#hsSave').onclick=async ()=>{
   const entries=hsEntries(),descriptions={};
   db.hs=[...entries.keys()];
   for(const[code,description]of entries){const value=description||db.hsDesc[code];if(value)descriptions[code]=value}
   db.hsDesc=descriptions;
-  persist();settings();tell(db.hs.length+' codes saved.');
+  const saved=await persist();
+  if(saved!==false){settings();tell(db.hs.length+' codes saved.')}
  };
  $('#hsClear').onclick=()=>{sure('Clear the tariff list? (Product records will not be erased.)',()=>{db.hs=[];db.hsDesc={};persist();settings()})};
  $$('[data-rate]').forEach(i=>i.onchange=()=>setRate(i.dataset.rate,i.value));
