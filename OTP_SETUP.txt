@@ -1,0 +1,20 @@
+E-mail OTP chalu korar niyom (Change Password ar Forgot Password duti-tei lage; ek bar korlei hobe)
+
+1. Company-r Gmail e login korun. https://mail.google.com/mail shudhu Inbox dekhar jonno; OTP service set korte https://script.google.com kholun > "New project".
+2. Sekhane ja lekha ache muche mail script paste korun. Script ta pabe: Admin login > Setting > "Copy mail script"
+   (tate user-der e-mail nijei bose jay). Ba OTP_Code.gs file er lekha niye 3 number step korun.
+3. (Sudhu OTP_Code.gs file theke nile) Upore ALLOWED_EMAILS list e protyek user er e-mail ID (choto hater okkhore) likhun. Save korun.
+4. Deploy > New deployment > type "Web app".
+     Execute as: Me
+     Who has access: Anyone
+   Deploy chapun, Google permission chaile Allow korun.
+5. "Web app URL" copy korun (sesh e /exec).
+6. Software e Admin diye login > Setting > "E-mail OTP service" box e URL paste kore Save korun.
+7. "Send test OTP" chapun. Admin e-mail e OTP ele setup thik ache.
+8. Ebar Change Password ebong Forgot Password—dui jaygay-i OTP verify kore password bodlabe/reset hobe.
+
+Mone rakhben:
+- Notun user toiri korle "Copy mail script" abar kore paste korun, tarpor Deploy > Manage deployments > Edit > New version korte hobe.
+- OTP 10 minute thake, 5 bar vul dile batil hoy.
+- Web app URL ta baire kauke deben na.
+- Free Gmail e din e email pathanor ekta limit ache.
