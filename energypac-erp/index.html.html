@@ -747,7 +747,7 @@ function review(){
  return{r,c};
 }
 /* then() runs after a successful save (also after an Admin approval) */
-function save(then,approved){
+async function save(then,approved){
  if(user.view){say('err','Not saved. You have view-only access.');return false}
  const{r,c}=review();if(c.err.length){scrollTo(0,0);return false}
  let status='OK';
@@ -760,7 +760,7 @@ function save(then,approved){
    $('#approve').onclick=()=>save(then,true);scrollTo(0,0);return false;
   }
  }
- const now=new Date().toISOString();let x=editing===null?null:all(page).find(v=>v.id===editing);
+ const beforeData=cloneData(db.data),now=new Date().toISOString();let x=editing===null?null:all(page).find(v=>v.id===editing);
  if(editing!==null&&!x){
   say('err','Not saved. The record being edited could not be found. No data was changed.');
   scrollTo(0,0);
@@ -769,9 +769,10 @@ function save(then,approved){
  if(x){const{history,...before}=x,old=JSON.parse(JSON.stringify(before));Object.assign(x,r,{status,editedBy:user.id,editedAt:now,history:[...(history||[]),{at:now,by:user.id,before:old}]})}
  else all(page).push({...r,id:Date.now(),status,editedBy:user.id,editedAt:now});
  const added=page==='Requisition'?addProducts(r):[];
+ if(!await persist()){db.data=beforeData;drawList();say('err','Not saved. Firestore sync failed; your form changes are still available to retry.');return false}
  /* open the financial year of the record, so that it is visible in the list */
  if(!FORMS[page].master&&r.date&&fyStart(r.date)!==+$('#fy').value){const y=fyStart(r.date);if(![...$('#fy').options].some(o=>+o.value===y))$('#fy').add(new Option(fyName(y),y));$('#fy').value=y}
- persist();editing=null;render();scrollTo(0,0);say(status==='Approval pending'?'warn':'ok',status==='Approval pending'?'Saved as "Approval pending" until an Admin approves it.':'Saved.'+(added.length?' Also added to Product master: '+added.join(', ')+'.':''));
+ editing=null;render();scrollTo(0,0);say(status==='Approval pending'?'warn':'ok',status==='Approval pending'?'Saved as "Approval pending" until an Admin approves it.':'Saved.'+(added.length?' Also added to Product master: '+added.join(', ')+'.':''));
  if(status==='Approval pending')return false;
  if(typeof then==='function')then();
  return true;
@@ -869,11 +870,13 @@ function restore(id,version){
  if(c.err.length){render();say('err','Not restored. Reason:',c.err);return scrollTo(0,0)}
  const warn=c.warn.length?'\n\nPlease check:\n'+c.warn.join('\n'):'';
  if(c.warn.length&&user.role!=='Admin'){tell('Only an Admin can restore this.'+warn);return}
- sure((version===undefined?'Restore this deleted record?':'Restore the old values?')+warn,()=>{
+ sure((version===undefined?'Restore this deleted record?':'Restore the old values?')+warn,async()=>{
+ const beforeData=cloneData(db.data);
  logVersion(x,version===undefined?'Restored':'Old values restored');
  for(const k of dataKeys(def))x[k]=candidate[k];
  delete x.deleted;x.editedBy=user.id;x.editedAt=new Date().toISOString();
- persist();render();say('ok','Restored.');
+ if(!await persist()){db.data=beforeData;drawList();say('err','Restore failed to sync to Firestore. The record remains deleted.');return}
+ render();say('ok','Restored.');
  },'Restore');
 }
 function dataCards(){
