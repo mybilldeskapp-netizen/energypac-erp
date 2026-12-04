@@ -19,7 +19,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lright h1{color:#06307a;font-size:27px;line-height:1.15}.lright h2{color:#06307a;font-size:22px;line-height:1.2;margin-top:8px}.lright .sub1{color:#333;font-size:12px}
 #loginform{width:100%;max-width:300px;text-align:left;margin-top:8px}#loginform label{color:#111;font-size:12.5px;margin-bottom:6px}
 .field{display:flex;align-items:center;gap:8px;border:1px solid #8b96a8;border-radius:6px;padding:0 8px;margin-top:2px;height:34px}.field input{border:0;padding:0;outline:0;font-size:13px}.field:focus-within{border-color:#0b6bcb}.field>svg{width:22px;height:22px;flex:0 0 22px;padding:4px;border-radius:50%;background:#eef0f4;fill:none;stroke:#667;stroke-width:2}
-.icon{background:none;border:0;cursor:pointer;display:flex;padding:3px}.icon svg{width:18px;height:18px;fill:none;stroke:#667;stroke-width:2}.caprow{position:relative;display:flex;gap:10px;align-items:center;margin:2px 0 5px}#captcha{flex:1;min-width:0;height:38px;background:#c9d7ea;border:1px solid #a9b8cf;border-radius:6px}#captchaFallback{position:absolute;left:0;right:42px;top:0;height:38px;display:flex;align-items:center;justify-content:center;color:#111;font:700 23px monospace;letter-spacing:8px;pointer-events:none;visibility:hidden}#recap svg{width:22px;height:22px;stroke:#555;stroke-width:2.4}
+.icon{background:none;border:0;cursor:pointer;display:flex;padding:3px}.icon svg{width:18px;height:18px;fill:none;stroke:#667;stroke-width:2}.caprow{position:relative;display:flex;gap:10px;align-items:center;margin:2px 0 5px}#captcha,.captcha-image{flex:1;min-width:0;height:38px;background:#c9d7ea;border:1px solid #a9b8cf;border-radius:6px}#captchaFallback,.captcha-fallback{position:absolute;left:0;right:42px;top:0;height:38px;display:flex;align-items:center;justify-content:center;color:#111;font:700 23px monospace;letter-spacing:8px;pointer-events:none;visibility:hidden}#recap svg{width:22px;height:22px;stroke:#555;stroke-width:2.4}
 .lrow{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:12.5px}.lrow label{display:flex;gap:6px;align-items:center;margin:0!important}.lrow input[type=checkbox]{width:15px;height:15px}
 .link{background:none;border:0;color:#0a58a8;cursor:pointer;font:inherit;padding:0}.lrow .link{text-decoration:underline}
 #enter{width:100%;height:36px;font-size:15px;font-weight:700;background:#0d66c2}#lmsg,.msg{color:#b00020;min-height:16px;margin:3px 0;text-align:center;font-size:12.5px}
@@ -84,14 +84,12 @@ tr.del td{text-decoration:line-through;color:#999}
 .pipe{flex-wrap:wrap;gap:10px}#dk>*,#dk .d4>*,#dk .d2>*{min-width:0}
 @media(max-width:560px){#dk .d4{grid-template-columns:minmax(0,1fr)}#dk{padding:8px}.dhead input,.dhead select{width:100%}}
 dialog{border:0;border-radius:12px;padding:16px;width:min(760px,94vw);max-height:86vh;margin:auto;box-shadow:0 12px 50px #0006}dialog td{white-space:pre-wrap;vertical-align:top}
-dialog.itcPicker{position:fixed;width:min(620px,92vw);max-height:260px;margin:0;inset:auto;overflow:auto;padding:12px}
-dialog.itcPicker h3{margin:0 0 8px;font-size:18px;font-weight:700}
-dialog.itcPicker .itcMatch{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #e6e9ef;background:#fff;padding:9px 10px;color:#222;cursor:pointer;white-space:normal;line-height:1.35}
-dialog.itcPicker .itcMatch b{display:block;font-size:16px;margin-bottom:2px}
-dialog.itcPicker .itcDesc{display:block;font-size:14px}
-dialog.itcPicker .itcStatus{display:block;margin-top:5px;color:#137333;font-weight:700}
-dialog.itcPicker .itcStatus.invalid{color:#b3261e}
-dialog.itcPicker .itcMatch:hover,dialog.itcPicker .itcMatch:focus{background:#eef3ff}
+.itc-control{display:block;position:relative;margin-top:4px;z-index:1}.itc-control:focus-within{z-index:30}.itc-control>input{margin:0}
+.items td .itc-control>input{min-width:100px}
+.itc-info{position:absolute;top:calc(100% + 3px);left:0;z-index:30;min-width:260px;max-width:min(520px,85vw);max-height:280px;overflow:auto;border:1px solid #53677d;border-radius:8px;background:#fff;color:#222;white-space:normal;line-height:1.45;box-shadow:0 6px 18px #0003}
+.itc-info strong{display:block;margin-bottom:2px}.itc-info .itc-found{color:#137333}
+.itc-option{display:flex;width:100%;gap:10px;align-items:flex-start;text-align:left;padding:7px 10px;border:0;border-radius:0;background:#fff;color:#222;cursor:pointer;white-space:normal}
+.itc-option:hover,.itc-option.active{background:#1d5fd1;color:#fff}.itc-option-code{flex:none;font-weight:600}.itc-option-desc{min-width:0}.itc-option-note{padding:7px 10px;color:#667;font-size:12px}
 label.pick{display:inline-flex;gap:6px;align-items:center;cursor:pointer}label.pick>input{margin:0}.grid>label.full{grid-column:1/-1}
 table.box{width:100%;table-layout:fixed;border-collapse:collapse;white-space:normal;font-size:11px;margin:0}table.box col{width:2.0833%}.box td{border:1px solid #000;padding:2px 4px;vertical-align:top;color:#000;overflow-wrap:break-word;line-height:1.35}.box.join{margin-top:-1px}table.box.tax{font-size:9.5px}.box.tax td{padding:2px 1px}.box.tax .big{font-size:15px}.box tr:first-child td{border-top:1px solid #000}.box .c{text-align:center}.box .n{text-align:right}.box .big,.big{font-size:15px;font-weight:700}.box .sky{background:#d6e6f5}.box .blu{color:#1b3f7a}
 .box td.side{border-top:0;border-bottom:0}.box td.x{border:0}.box td.x.l{border-left:1px solid #000}.box td.x.r{border-right:1px solid #000}.box td.x.lr{border-left:1px solid #000;border-right:1px solid #000}.box.outer tr:last-child td{border-bottom:1px solid #000}.serif table.box{font-size:12px}
@@ -181,13 +179,22 @@ const LOGO=()=>`<img class="logo" src="${$('#login .logo').src}" alt="Energypac"
 
 /* ---------- shared Firestore storage ---------- */
 const KEY='eel-demo-v3';
-const FIREBASE_CONFIG=window.EEL_CONFIG&&window.EEL_CONFIG.firebase;
+const FIREBASE_CONFIG={
+ apiKey:"AIzaSyDZpaVsGCvzr-q8KpKsGUNS-yAeHfmgsJk",
+ authDomain:"energypacind-erp.firebaseapp.com",
+ projectId:"energypacind-erp",
+ storageBucket:"energypacind-erp.firebasestorage.app",
+ messagingSenderId:"423339474183",
+ appId:"1:423339474183:web:a276ff948312bc88efd9a2",
+ measurementId:"G-W2JEJFT3FR"
+};
 const SHARED_COLLECTION='eel_shared_data';
-let db={data:{},hs:['39073010','39073090','39095000','73181500','83021010','85359090','85369010','85369090','85444999','85469090'],rates:{BDT:0.72,EUR:102,GBP:116,INR:1,USD:93},ticker:'',co:{name:'ENERGYPAC ENGINEERING LIMITED',address:'PLOT NO. 22, KB BLOCK, 4TH FLOOR, SECTOR-III, SALT LAKE',city:'KOLKATA',state:'WEST BENGAL',stateCode:'19',country:'INDIA',pin:'700098',iec:'0205015794',gst:'19AABCE4975G1ZE',pan:'AABCE4975G',lut:'AD190426013339Z',lutDate:'2026-04-20',fcrn:'F06234',phone:'033 3544 7199',email:'energypackolkata@gmail.com',email2:'eel@energypacindia.in',bank:'',acno:'',ifsc:''},users:[{id:'admin',name:'Admin',role:'Admin',menus:[],view:false,active:true}]};
+let db={data:{},hs:['39073010','39073090','39095000','73181500','83021010','85359090','85369010','85369090','85444999','85469010','85469090'],rates:{BDT:0.72,EUR:102,GBP:116,INR:1,USD:93},ticker:'',co:{name:'ENERGYPAC ENGINEERING LIMITED',address:'PLOT NO. 22, KB BLOCK, 4TH FLOOR, SECTOR-III, SALT LAKE',city:'KOLKATA',state:'WEST BENGAL',stateCode:'19',country:'INDIA',pin:'700098',iec:'0205015794',gst:'19AABCE4975G1ZE',pan:'AABCE4975G',lut:'AD190426013339Z',lutDate:'2026-04-20',fcrn:'F06234',phone:'033 3544 7199',email:'energypackolkata@gmail.com',email2:'eel@energypacindia.in',bank:'',acno:'',ifsc:''},users:[{id:'admin',name:'Admin',role:'Admin',menus:[],view:false,active:true}]};
 db.hs=Array.isArray(db.hs)?db.hs.map(x=>typeof x==='object'?(x.code||x.no||''):x).filter(c=>/^\d{8}$/.test(c)):[];
 db.hsDesc=db.hsDesc&&typeof db.hsDesc==='object'?db.hsDesc:{};
 const tariffCode=x=>typeof x==='object'?String(x.code||x.no||''):String(x||'').replace(/\D/g,'');
 const tariffDesc=code=>String(db.hsDesc[tariffCode(code)]||'');
+const validTariff=code=>/^\d{8}$/.test(String(code||''))&&(db.hs||[]).some(x=>tariffCode(x)===String(code));
 const LOGGED=['hs','hsDesc','ticker','rates','users','co','otpUrl'];
 const noSecrets=(k,v)=>['pw','salt','recovery'].includes(k)?undefined:v;
 const snap=()=>Object.fromEntries(LOGGED.map(k=>[k,JSON.stringify(db[k]??'',noSecrets)]));
@@ -519,18 +526,18 @@ function check(name,r){
  const key=def.key||(def.f.some(f=>f.k==='no')?'no':def.master?'name':null);
  if(key&&r[key]&&live(name).some(x=>x.id!==editing&&String(x[key]).toLowerCase()===String(r[key]).toLowerCase()))E('f_'+key,`"${r[key]}" is already saved.`);
  if(def.items){
-  if(!r.items.length)E(null,'Add at least one item.');
+  if(!r.items.length&&!(r.subformDeleted&&r.subformDeleted.items&&r.subformDeleted.items.length))E(null,'Add at least one item.');
   r.items.forEach((i,n)=>{const id=k=>`i_${n}_${k}`,row=`Item ${n+1}: `;
    const first=def.items[0].k; if(!i[first]&&first!=='vehicle')E(id(first),row+'Select '+def.items[0].l+'.');
    for(const c of def.items)if(c.t==='num'&&num(i[c.k])<0&&name!=='Stock Adjustment')E(id(c.k),row+c.l+' cannot be negative.');
    if(def.items.some(c=>c.k==='qty')&&!num(i.qty))E(id('qty'),row+'Enter the Qty.');
-   if(i.itc&&(!/^\d{8}$/.test(i.itc)||!validTariff(i.itc))){E(id('itc'),`${row}ITC HS Code ${i.itc} is not an 8-digit code in the tariff list. The field has been cleared.`);clear.push(id('itc'))}
+   if(i.itc&&(!/^\d{8}$/.test(i.itc)||!validTariff(i.itc))){E(id('itc'),`${row}This code is not in the Indian Customs Tariff. The field has been cleared.`);clear.push(id('itc'))}
    else if(i.hs&&i.itc&&i.hs.slice(0,4)!==i.itc.slice(0,4)){E(id('hs'),`${row}The first 4 digits of the HS Code (${i.hs.slice(0,4)}) do not match the ITC HS Code (${i.itc.slice(0,4)}). The field has been cleared.`);clear.push(id('hs'))}
   });
  }
  if(name==='Product details'){
   if(live(name).some(x=>x.id!==editing&&String(x.name).toLowerCase()===String(r.name).toLowerCase()))E('f_name',`"${r.name}" already exists as a product name.`);
-  if(r.itc&&(!/^\d{8}$/.test(r.itc)||!validTariff(r.itc))){E('f_itc',`ITC HS Code ${r.itc} is not an 8-digit code in the tariff list. The field has been cleared.`);clear.push('f_itc')}
+  if(r.itc&&(!/^\d{8}$/.test(r.itc)||!validTariff(r.itc))){E('f_itc','This code is not in the Indian Customs Tariff. The field has been cleared.');clear.push('f_itc')}
   else if(r.hs&&r.itc&&(!/^\d{4,10}$/.test(r.hs)||r.hs.slice(0,4)!==r.itc.slice(0,4))){E('f_hs',`The first 4 digits of the HS Code do not match the ITC HS Code (${r.itc.slice(0,4)}). The field has been cleared.`);clear.push('f_hs')}
  }
  if(name==='Client / Applicant & Vendor details'){
@@ -565,7 +572,7 @@ function check(name,r){
  return{err,warn,bad,clear};
 }
 /* ---------- generic form page ---------- */
-let rows=[];
+let rows=[],deletedRows={},showDeletedRows=false;
 const PO_NOTE='Purchase Order for procuring goods of concessional rate of GST in term of Notification No.41/2017-Integrated Tax (Rate) dated 23.10.2017. IEC NO. 0205015794 RCMC NO. ER/7/2021-2022 LUT NO. AD190426013339Z DTD. 20.04.2026 Final Destination of Materials : Benapole Bangladesh.';
 const PO_TERMS=[['Price','tPrice','F.O.R. Howrah.'],['GST','tGst','0.1% Extra as we shall Exporting these items.'],['Delivery','tDelivery',''],['Payment','tPayment','100% against Proforma Invoice before dispatch.'],['Warranty','tWarranty','One year from the date of dispatch.'],['Test Certificates','tTest','You will have to provide us with all test certificates and Catalogues.'],['Packing','tPacking','The above rates are inclusive of PVC Drum packing.'],['Freight','tFreight','Inclusive.']];
 /* terms of a saved PO; records of the earlier layout kept one field per term */
@@ -591,6 +598,8 @@ function control(f,id,v){
  if(f.t==='chk')return `<input ${a} type="checkbox"${v==='Yes'?' checked':''}>`;
  if(f.t==='addr')return `<textarea ${a} rows="4" class="addr" placeholder="Name (first line), then address">${esc(v)}</textarea>`;
  if(f.t==='area')return `<textarea ${a} rows="${f.compact?2:3}"${f.compact?' class="compact"':''}>${esc(v)}</textarea>`;
+ const isItc=f.k==='itc';
+ if(isItc)return `<div class="itc-control"><input ${a} type="text" ${f.t==='ro'?'readonly':''} data-itc-code maxlength="8" inputmode="numeric" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}_itc_options" value="${esc(v)}" autocomplete="off"><div class="itc-info" id="${id}_itc_options" data-itc-info hidden></div></div>`;
  return `<input ${a} type="${f.t==='num'?'number':f.t==='date'?'date':'text'}" ${f.t==='num'?'step="any"':''} ${f.t==='ro'?'readonly':''} value="${esc(v)}" autocomplete="off">`;
 }
 function nextNo(name){const p=FORMS[name].num,n=all(name).reduce((m,x)=>Math.max(m,+(String(x.no).match(/(\d+)$/)||[0,0])[1]),0);return `${p}-${String(n+1).padStart(4,'0')}`}
@@ -638,6 +647,7 @@ function collect(){
  const def=FORMS[page],r={};
  for(const f of def.f)r[f.k]=$('#f_'+f.k).value.trim();
  for(const t of TABLES(def))r[t.k]=rows[t.k].map((_,n)=>Object.fromEntries(t.cols.map(c=>[c.k,(e=>e.type==='checkbox'?(e.checked?'Yes':''):e.value.trim())($(`#${t.p}_${n}_${c.k}`))])));
+ r.subformDeleted=cloneData(deletedRows);
  for(const k of ['gst','tax','ifsc'])if(r[k])r[k]=r[k].toUpperCase();
  return r;
 }
@@ -652,9 +662,11 @@ function recalc(){
  return r;
 }
 function drawItems(){
- for(const t of TABLES(FORMS[page])){const term=t.cols[0].k==='term';
-  if(t.terms){$('#t_'+t.k).innerHTML=rows[t.k].map((row,n)=>`<tr><td>${n+1}.</td>${t.cols.map(c=>`<td class="${c.k}">${control(c,`${t.p}_${n}_${c.k}`,row[c.k]??'')}</td>`).join('')}<td><button class="btn red" data-x="${n}" aria-label="Remove term">×</button></td></tr>`).join('');continue}
-  $('#t_'+t.k).innerHTML=(term?'':`<tr>${t.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}<th></th></tr>`)+rows[t.k].map((row,n)=>`<tr>${term?`<td>${n+1}.</td>`:''}${t.cols.map(c=>`<td${term?' style="width:100%"':''}>${control(c,`${t.p}_${n}_${c.k}`,row[c.k]??'')}</td>`).join('')}<td><button class="btn red" style="min-width:32px;height:32px" data-x="${n}" aria-label="Remove row">×</button></td></tr>`).join('')}
+ for(const t of TABLES(FORMS[page])){const term=t.cols[0].k==='term',numbered=term||t.terms;
+ const active=rows[t.k].map((row,n)=>`<tr>${numbered?`<td>${n+1}.</td>`:''}${t.cols.map(c=>`<td${term?' style="width:100%"':''}>${control(c,`${t.p}_${n}_${c.k}`,row[c.k]??'')}</td>`).join('')}<td><button class="btn red" data-x="${n}" aria-label="Delete row">Delete</button></td></tr>`).join('');
+ const archived=showDeletedRows?(deletedRows[t.k]||[]).map((entry,n)=>`<tr class="del">${numbered?'<td>Deleted</td>':''}${t.cols.map(c=>`<td>${esc(entry.row[c.k]??'')}</td>`).join('')}<td><button class="btn green" data-restore-row="${t.k}" data-restore-index="${n}">↩ Restore</button></td></tr>`).join(''):'';
+ $('#t_'+t.k).innerHTML=(numbered?'':`<tr>${t.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}<th></th></tr>`)+active+archived;
+ }
 }
 function fill(r){
  const def=FORMS[page];
@@ -666,40 +678,44 @@ function fill(r){
  $('#fields').innerHTML=def.f.filter(f=>!def.afterItems||!def.afterItems.includes(f.k)).map(fieldMarkup).join('');
  if(def.afterItems?.length)$('#afterItems').innerHTML=def.f.filter(f=>def.afterItems.includes(f.k)).map(fieldMarkup).join('');
  for(const f of def.f)if(f.auto&&r[f.k]!==undefined&&(r[f.k]||(r.id&&f.t!=='sel'))&&r[f.k]!==f.auto({...r,client:firstLine(r.applicant)||r.client}))$('#f_'+f.k).dataset.manual=1; /* keep a choice that differs from the rule */
- rows={};for(const t of TABLES(def))rows[t.k]=r[t.k]&&r[t.k].length?r[t.k].map(i=>({...i})):[{}];
- drawItems();recalc();
+ rows={};deletedRows=cloneData(r.subformDeleted||{});for(const t of TABLES(def)){rows[t.k]=Array.isArray(r[t.k])?r[t.k].map(i=>({...i})):[{}];if(!Array.isArray(deletedRows[t.k]))deletedRows[t.k]=[]}
+ drawItems();recalc();$('#form').querySelectorAll('[data-itc-code]').forEach(showItcInfo);
 }
-function showItcPicker(input,prefix){
- document.querySelector('dialog.itcPicker')?.remove();
- if(prefix.length<2)return;
- const exact=prefix.length===8;
- const matches=db.hs.map(tariffCode).filter(code=>code.startsWith(prefix)).slice(0,100);
- if(!matches.length&&!exact)return;
- const d=document.createElement('dialog');
- d.className='itcPicker';
- const rows=matches.map(code=>{
-  const formatted=code.slice(0,4)+'.'+code.slice(4,6)+'.'+code.slice(6);
-  const desc=tariffDesc(code);
-  return '<button type="button" class="itcMatch" data-code="'+esc(code)+'"><b>'+esc(formatted)+'</b>'+(desc?'<span class="itcDesc">'+esc(desc)+'</span>':'')+(exact?'<span class="itcStatus">✓ Found in the Indian Customs Tariff list</span>':'')+'</button>';
- }).join('');
- const heading=exact?'<h3>ITC HS '+hsDots(prefix)+'</h3>':'<h3>ITC HS Code (tap to select)</h3>';
- const empty=exact&&!matches.length?'<div class="itcStatus invalid">✗ Not found in the Tariff list. It will be cleared.</div>':'';
- d.innerHTML=heading+rows+empty;
- document.body.appendChild(d);
- d.show();
- const rect=input.getBoundingClientRect();
- d.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-d.offsetWidth-8))+'px';
- d.style.top=Math.min(rect.bottom+6,window.innerHeight-d.offsetHeight-8)+'px';
- d.querySelectorAll('[data-code]').forEach(button=>{
-  button.onclick=()=>{
-   input.value=button.dataset.code;
-   d.remove();
-   input.focus();
-   input.dispatchEvent(new Event('change',{bubbles:true}));
-  };
- });
- d.onclose=()=>d.remove();
- d.oncancel=e=>{e.preventDefault();d.remove();input.focus()};
+function showItcInfo(input){
+ const box=input.closest('.itc-control')?.querySelector('[data-itc-info]');
+ if(!box)return;
+ const code=input.value;
+ if(!code){box.hidden=true;input.setAttribute('aria-expanded','false');return}
+ if(/^\d{8}$/.test(code)&&validTariff(code)){
+  const description=tariffDesc(code)||'Description is not available in the imported tariff list.';
+  if(input.readOnly){
+   box.innerHTML=`<div class="itc-option-note"><strong>ITC HS ${hsDots(code)}</strong><div>${esc(description)}</div><span class="itc-found">✓ Found in the Indian Customs Tariff list</span></div>`;
+   box.hidden=false;box.setAttribute('role','note');input.setAttribute('aria-expanded','false');return;
+  }
+  box.innerHTML=`<button type="button" class="itc-option active" role="option" aria-selected="true" data-itc-option="${code}"><span class="itc-option-code">${hsDots(code)}</span><span class="itc-option-desc">${esc(description)}</span></button><div class="itc-option-note itc-found">✓ Found in the Indian Customs Tariff list</div>`;
+  box.hidden=false;box.setAttribute('role','listbox');input.setAttribute('aria-expanded','true');
+  box.onpointerdown=e=>{if(e.target.closest('[data-itc-option]'))e.preventDefault()};
+  box.onclick=e=>{const option=e.target.closest('[data-itc-option]');if(option)selectItcCode(input,option.dataset.itcOption)};
+  return;
+ }
+ if(code.length>=8){box.hidden=true;input.setAttribute('aria-expanded','false');return}
+ if(input.readOnly){box.hidden=true;input.setAttribute('aria-expanded','false');return}
+ const matches=[...new Set((db.hs||[]).map(tariffCode).filter(c=>/^\d{8}$/.test(c)&&c.startsWith(code)))].sort();
+ if(!matches.length){
+  box.innerHTML=`<div class="itc-option-note">No Indian Customs Tariff codes start with ${esc(code)}.</div>`;
+  box.hidden=false;box.setAttribute('role','status');input.setAttribute('aria-expanded','true');return;
+ }
+ const active=Math.min(+(input.dataset.itcActive||0),Math.min(matches.length,12)-1);
+ input.dataset.itcActive=active;
+ box.innerHTML=matches.slice(0,12).map((c,n)=>`<button type="button" class="itc-option${n===active?' active':''}" role="option" aria-selected="${n===active}" data-itc-option="${c}"><span class="itc-option-code">${hsDots(c)}</span><span class="itc-option-desc">${esc(tariffDesc(c)||'Description not available in the imported tariff list.')}</span></button>`).join('')+(matches.length>12?'<div class="itc-option-note">Type more digits to narrow the results.</div>':'');
+ box.hidden=false;box.setAttribute('role','listbox');input.setAttribute('aria-expanded','true');
+ box.onpointerdown=e=>{if(e.target.closest('[data-itc-option]'))e.preventDefault()};
+ box.onclick=e=>{const option=e.target.closest('[data-itc-option]');if(option)selectItcCode(input,option.dataset.itcOption)};
+}
+function selectItcCode(input,code){
+ if(!validTariff(code))return;
+ input.value=code;delete input.dataset.itcActive;showItcInfo(input);
+ input.dispatchEvent(new Event('input',{bubbles:true}));
 }
 function formChange(e){
  const def=FORMS[page],k=e.target.dataset.k;if(!k)return;
@@ -707,11 +723,22 @@ function formChange(e){
  if(k==='itc'){
   const code=e.target.value.replace(/\D/g,'').slice(0,8);
   if(e.target.value!==code)e.target.value=code;
-  if(e.type==='input'){
-  showItcPicker(e.target,code);
-  }else if(code.length===8){
-  document.querySelector('dialog.itcPicker')?.remove();
+  delete e.target.dataset.itcActive;
+  if(e.type==='change'&&code.length>0&&code.length!==8){
+   e.target.value='';
+   showItcInfo(e.target);
+   tell('ITC HS Code must contain exactly 8 digits.');
+   recalc();
+   return;
   }
+  if(code.length===8&&!validTariff(code)){
+   e.target.value='';
+   showItcInfo(e.target);
+   tell('This code is not in the Indian Customs Tariff.');
+   recalc();
+   return;
+  }
+  showItcInfo(e.target);
  }
  if(k==='hs'){
   const hs=e.target.value.replace(/\D/g,'').slice(0,10);
@@ -734,7 +761,7 @@ function formChange(e){
  const auto=!e.target.closest('table.items')&&def.f.find(f=>f.k===k&&f.auto);
  if(auto){if(auto.t!=='sel')e.target.dataset.manual=1;else if(e.type==='change')e.target.value?e.target.dataset.manual=1:delete e.target.dataset.manual}
  const item=e.target.closest('table.items');
- if(item&&k==='product'){const[p,n]=e.target.id.split('_'),pr=find('Product','name',e.target.value);if(pr)for(const x of ['unit','itc','hs']){const el=$(`#${p}_${n}_${x}`);if(el&&!el.readOnly&&pr[x])el.value=pr[x]}}
+ if(item&&k==='product'){const[p,n]=e.target.id.split('_'),pr=find('Product','name',e.target.value);if(pr)for(const x of ['unit','itc','hs']){const el=$(`#${p}_${n}_${x}`);if(el&&!el.readOnly&&pr[x]){el.value=pr[x];if(x==='itc')showItcInfo(el)}}}
  if(item&&k==='emp'&&page==='Salary / Payroll'){const n=e.target.id.split('_')[1],s=find('Staff Master','name',e.target.value);if(s){$(`#i_${n}_gross`).value=s.grossS;$(`#i_${n}_ded`).value=s.ded;$(`#i_${n}_paid`).value=$('#f_mdays').value}}
  if(!item&&def.pick&&def.pick[k]&&e.type==='change'){const r=collect(),got=def.pick[k](r);if(Object.keys(got).length){fill({...r,...got});return}}
  recalc();
@@ -807,22 +834,40 @@ function action(a,id){
 function formPage(){
  const def=FORMS[page];
  $('#main').innerHTML=`<div class="card" id="form">${LOGO()}<h2>Form ${esc(page)}</h2><div id="ai"></div><div class="grid" id="fields"></div>
+ ${TABLES(def).length?'<div class="bar"><label><input type="checkbox" id="showSubformDeleted"> Show deleted subform rows</label></div>':''}
  ${TABLES(def).map(t=>`<h3>${esc(t.title)}</h3><div class="scroll"><table class="items${t.terms?' terms':''}" id="t_${t.k}"></table></div><div class="btns"><button class="btn grey" data-add="${t.k}">${t.add}</button>${t.k==='items'?'<span id="x0"></span>':''}</div>`).join('')}
  ${def.afterItems?.length?'<div class="grid" id="afterItems"></div>':''}
  ${def.foot?'<div class="sum" id="foot"></div>':''}
  <div class="btns"><button class="btn green" id="save">💾 Save</button><button class="btn" id="new">➕ New</button><button class="btn" id="print">🖨️ Print</button><button class="btn" id="rev">🤖 AI Review</button>${def.noClose?'':'<button class="btn grey" id="close">✖ Close</button>'}${(def.extra||[]).map(([l,c],n)=>`<button class="btn ${c}" data-extra="${n}">${l}</button>`).join('')}</div></div>
  <div class="card list"><h2>Details List</h2><div class="bar"><input type="search" id="q" placeholder="🔍 Search..."><label><input type="checkbox" id="showDel"> Show deleted</label></div><div class="scroll"><table id="list"></table></div></div>`;
- say('','Ready. I will check this form before saving.');
+ TABLES(def).forEach(t=>$('#t_'+t.k).parentElement.insertAdjacentHTML('afterend','<small>Subform row changes are saved when you click the main Save button.</small>'));
+ showDeletedRows=false;say('','Ready. I will check this form before saving.');
  fill(blank(page));drawList();
  $('#form').oninput=e=>{if(e.target.tagName!=='SELECT')formChange(e)};$('#form').onchange=formChange;
- $('#save').onclick=()=>save();$('#rev').onclick=review;$('#new').onclick=()=>{editing=null;render();askDate()};$('#print').onclick=()=>preview(page,recalc());if($('#close'))$('#close').onclick=()=>go('Dashboard');
+ $('#form').onkeydown=e=>{
+  const input=e.target;if(!input.matches('[data-itc-code]'))return;
+  const options=[...input.closest('.itc-control').querySelectorAll('[data-itc-option]')];
+  if(!options.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();const step=e.key==='ArrowDown'?1:-1,current=+(input.dataset.itcActive||0);
+   input.dataset.itcActive=(current+step+options.length)%options.length;showItcInfo(input);
+  }else if(e.key==='Enter'){
+   const option=options[+(input.dataset.itcActive||0)];if(option){e.preventDefault();selectItcCode(input,option.dataset.itcOption)}
+  }else if(e.key==='Escape'){
+   input.closest('.itc-control').querySelector('[data-itc-info]').hidden=true;input.setAttribute('aria-expanded','false');
+  }
+ };
+ $('#save').onclick=async()=>{const button=$('#save');button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Saving…';try{await save()}catch(error){say('err','Not saved. An unexpected error occurred:',[error.message||String(error)]);scrollTo(0,0)}finally{if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='💾 Save'}}};$('#rev').onclick=review;$('#new').onclick=()=>{editing=null;render();askDate()};$('#print').onclick=()=>preview(page,recalc());if($('#close'))$('#close').onclick=()=>go('Dashboard');
  $('#form').onclick=e=>{const sel=e.target.closest('[data-sel]'),low=e.target.closest('[data-l1]');
   if(sel||low){const r=recalc(),v=sel?r['v'+sel.dataset.sel]:r.l1name;if(!v)return tell('Enter the qty and all three Vendor prices first.');$('#f_selected').value=v;return recalc()}
-  const add=e.target.closest('[data-add]'),del=e.target.closest('[data-x]'),ex=e.target.closest('[data-extra]');
+  const add=e.target.closest('[data-add]'),del=e.target.closest('[data-x]'),restore=e.target.closest('[data-restore-row]'),ex=e.target.closest('[data-extra]');
   if(ex)return def.extra[+ex.dataset.extra][2]();
-  if(!add&&!del)return;const now=collect();for(const t of TABLES(def))rows[t.k]=now[t.k];
-  if(add)rows[add.dataset.add].push({});else rows[del.closest('table').id.slice(2)].splice(+del.dataset.x,1);
+  if(!add&&!del&&!restore)return;const now=collect();for(const t of TABLES(def))rows[t.k]=now[t.k];
+  if(add)rows[add.dataset.add].push({});
+  else if(del){const k=del.closest('table').id.slice(2),index=+del.dataset.x;deletedRows[k].push({index,row:rows[k].splice(index,1)[0]})}
+  else{const k=restore.dataset.restoreRow,entry=deletedRows[k].splice(+restore.dataset.restoreIndex,1)[0];if(entry)rows[k].splice(Math.min(entry.index,rows[k].length),0,entry.row)}
   drawItems();recalc()};
+ if($('#showSubformDeleted'))$('#showSubformDeleted').onchange=e=>{showDeletedRows=e.target.checked;drawItems()};
  $('#q').oninput=drawList;$('#showDel').onchange=drawList;
  $('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(b)action(b.dataset.a,+b.parentElement.dataset.id)};
 }
@@ -926,7 +971,7 @@ function words(v,cur='INR'){
  return((cur==='INR'?w(whole):intl(whole))||'ZERO')+(part?` AND ${part}/100`:'');
 }
 const hsDots=c=>/^\d{8}$/.test(c||'')?`${c.slice(0,4)}.${c.slice(4,6)}.${c.slice(6)}`:c||'';
-const printLabel=l=>String(l||'').replace(/HS Code No\. \(Sales Country\)/g,'HS Code No.');
+const printLabel=l=>String(l||'').replace(/ITC HS Code \(India\)/g,'ITC HS Code No.').replace(/ITC HS Code(?! No\.)/g,'ITC HS Code No.').replace(/HS Code No\. \((?:Sales|Foreign) Country\)/g,'HS Code No.').replace(/HS Code No\. \(Foreign\)/g,'HS Code No.');
 const purchaseCountry=(r,item)=>{
  const product=item&&item.product||r.name||'',code=item&&item.hs||r.hs||'';
  const linkedPo=item&&item.pono?find('Purchase Order','no',item.pono):null;
@@ -935,15 +980,16 @@ const purchaseCountry=(r,item)=>{
  const vendor=linkedPo&&linkedPo.vendor||r.vendor||r.selected||r.l1name||r.v1||quote&&(quote.selected||quote.l1name||quote.v1)||matchedPo&&matchedPo.vendor||'';
  return partyOf(vendor).country||'';
 };
-const hsPrint=(code,r,item)=>{if(!code)return'';const country=purchaseCountry(r,item);return`${hsDots(code)}${country?' ('+country+')':''}`};
+const itcPrint=code=>code?`${String(code).replace(/\D/g,'')} (India)`:'';
+const hsPrint=(code,r,item)=>{if(!code)return'';const country=purchaseCountry(r,item);return`${String(code).replace(/\D/g,'')}${country?' ('+country+')':''}`};
 
 const DOCS={
 'Purchase & sales costing':{land:1,make:r=>{
  const x=num(r.rate)||1,it=filled(r.items),cur=r.currency||'FC',profits=uniq(it.map(i=>String(i.profit||'')));
  const t=k=>sum(it,i=>num(i[k])),amt=i=>num(i.qty)*num(i.price);
  return head()+title('COSTING SHEET')+pairs([['Proforma Invoice No.',(live('Proforma Invoice').find(p=>r.no&&p.costing===r.no)||{}).no||''],['Date',dmy(r.date)],['Client',r.client],['Costing Ref No.',r.no],['Currency',r.currency],['Rate to INR',r.rate],['Profit %',profits.join(', ')]],3)+
- grid(['SL','Product','ITC HS Code','HS Code No.','Unit','Qty','Price (INR)','Purchase Amount','Freight Charge','Bank Charge','C&F Charge','Customs Duty','Other Charge','Total Cost','Sales Value (INR)',`Total Amount (${cur})`,`Unit Price (${cur})`,`Freight (${cur})`],
- it.map((i,n)=>{const p=live('Product').find(v=>v.name===i.product)||{};return[td(n+1),td(i.product),td(p.itc),td(hsPrint(p.hs,r,{...i,hs:p.hs})),td(i.unit),td(i.qty,'n'),n2(i.price),n2(amt(i)),n2(i.freight),n2(i.bank),n2(i.cf),n2(i.duty),n2(i.other),n2(i.cost),n2(i.sales),n2(i.salesFc),n2(num(i.qty)?num(i.salesFc)/num(i.qty):0),n2(num(i.freight)/x)]}),
+ grid(['SL','Product','ITC HS Code No.','HS Code No.','Unit','Qty','Price (INR)','Purchase Amount','Freight Charge','Bank Charge','C&F Charge','Customs Duty','Other Charge','Total Cost','Sales Value (INR)',`Total Amount (${cur})`,`Unit Price (${cur})`,`Freight (${cur})`],
+ it.map((i,n)=>{const p=live('Product').find(v=>v.name===i.product)||{};return[td(n+1),td(i.product),td(itcPrint(p.itc)),td(hsPrint(p.hs,r,{...i,hs:p.hs})),td(i.unit),td(i.qty,'n'),n2(i.price),n2(amt(i)),n2(i.freight),n2(i.bank),n2(i.cf),n2(i.duty),n2(i.other),n2(i.cost),n2(i.sales),n2(i.salesFc),n2(num(i.qty)?num(i.salesFc)/num(i.qty):0),n2(num(i.freight)/x)]}),
  [[td('TOTAL','b n',5),td(t('qty'),'b n'),td(''),n2(sum(it,amt)),n2(t('freight')),n2(t('bank')),n2(t('cf')),n2(t('duty')),n2(t('other')),n2(t('cost')),n2(t('sales')),n2(t('salesFc')),td(''),n2(t('freight')/x)]])+sign()}},
 'Quotation & Comparison':{land:1,make:r=>{
  const names=[1,2,3].map(n=>r['v'+n]||'Vendor '+n),it=filled(r.items),cur=r.currency||'INR';
@@ -951,25 +997,25 @@ const DOCS={
  const dash=v=>td(v===null?'-':m(v),'n'),rank=v=>v===null?'-':'L'+(1+done.filter(o=>o<v).length);
  const best=i=>{const p=[1,2,3].map(n=>num(i['p'+n])),pos=p.filter(Boolean);return pos.length?[Math.min(...pos),names[p.indexOf(Math.min(...pos))]]:['','']};
  return head()+title('COMPARATIVE STATEMENT')+pairs([['Quotation Ref. No.',r.no],['Date',dmy(r.date)]])+
- grid(['SL','Product','ITC HS Code','HS Code No.','Unit','Qty',...names,'L1 Price','Best Vendor'],it.map((i,k)=>{const[bp,bv]=best(i);return[td(k+1),td(i.product),td(i.itc),td(hsPrint(i.hs,r,i)),td(i.product?i.unit:''),td(i.qty,'n'),...[1,2,3].map(n=>dash(num(i['p'+n])||null)),td(bp===''?'':m(bp),'n'),td(bv)]}),
+ grid(['SL','Product','ITC HS Code No.','HS Code No.','Unit','Qty',...names,'L1 Price','Best Vendor'],it.map((i,k)=>{const[bp,bv]=best(i);return[td(k+1),td(i.product),td(itcPrint(i.itc)),td(hsPrint(i.hs,r,i)),td(i.product?i.unit:''),td(i.qty,'n'),...[1,2,3].map(n=>dash(num(i['p'+n])||null)),td(bp===''?'':m(bp),'n'),td(bv)]}),
  [[td('Total','b',6),...t.map(dash),td('','',2)],[td('Rank','',6),...t.map(v=>td(rank(v),'n')),td('','',2)],[td('Above lowest','',6),...t.map(v=>td(v===null?'-':m(v-low),'n')),td('','',2)]])+
  line(`L1 vendor: ${low===null?'-':names[t.indexOf(low)]}  |  Selected for PO: ${r.selected||(low===null?'-':names[t.indexOf(low)])}`,'b')+sign()+
  [1,2,3].filter(n=>r['v'+n]).map(n=>`<div class="brk"></div>`+head()+title('VENDOR QUOTATION (RECEIVED)')+pairs([['Date',dmy(r.date)],['Quotation Ref. No.',r.no]])+
   grid(null,[[td('Quotation from: '+partyText(r['v'+n]),'b')]])+
-  grid(['SL','Description','ITC HS Code','HS Code No.','Unit','Qty',`Unit Price (${cur})`,`Amount (${cur})`],it.map((i,k)=>[td(k+1),td(i.product),td(i.itc),td(hsPrint(i.hs,{...r,vendor:r['v'+n]},i)),td(i.product?i.unit:''),td(i.qty,'n'),n2(i['p'+n]),n2(num(i.qty)*num(i['p'+n]))]),[[td('Total','b n',7),n2(sum(it,i=>num(i.qty)*num(i['p'+n])))]])).join('')}},
+  grid(['SL','Description','ITC HS Code No.','HS Code No.','Unit','Qty',`Unit Price (${cur})`,`Amount (${cur})`],it.map((i,k)=>[td(k+1),td(i.product),td(itcPrint(i.itc)),td(hsPrint(i.hs,{...r,vendor:r['v'+n]},i)),td(i.product?i.unit:''),td(i.qty,'n'),n2(i['p'+n]),n2(num(i.qty)*num(i['p'+n]))]),[[td('Total','b n',7),n2(sum(it,i=>num(i.qty)*num(i['p'+n])))]])).join('')}},
 'Requisition':{make:r=>head()+title('REQUEST FOR QUOTATION')+pairs([['Requisition No.',r.no],['Date',dmy(r.date)],['Trade Type',r.trade],['Required By',dmy(r.needby)]])+
  grid(null,[[td('To (Vendors invited to quote): '+[r.v1,r.v2,r.v3].filter(Boolean).join(', '),'b')]])+line('Kindly submit your best quotation for the items below, stating unit price, delivery time and payment terms.')+
- grid(['SL','Description','ITC HS Code','HS Code No.','Unit','Qty','Note'],filled(r.items).map((i,n)=>[td(n+1),td(i.product),td(i.itc),td(hsPrint(i.hs,r,i)),td(i.product?i.unit:''),td(i.qty,'n'),td(i.note)]))+(r.remarks?line('Remarks: '+r.remarks):'')+sign()},
+ grid(['SL','Description','ITC HS Code No.','HS Code No.','Unit','Qty','Note'],filled(r.items).map((i,n)=>[td(n+1),td(i.product),td(itcPrint(i.itc)),td(hsPrint(i.hs,r,i)),td(i.product?i.unit:''),td(i.qty,'n'),td(i.note)]))+(r.remarks?line('Remarks: '+r.remarks):'')+sign()},
 };
 /* every other form: letterhead, filled fields, item tables */
 function genericDoc(name,r){
  const def=FORMS[name];
  const fields=def.f.filter(f=>!(f.hide&&f.hide(r))&&!(name==='Purchase Order & Bill'&&f.k==='poNote')&&!(def.afterItems||[]).includes(f.k));
  const afterItems=def.f.filter(f=>(def.afterItems||[]).includes(f.k)&&!(f.hide&&f.hide(r)));
- const value=f=>f.k==='hs'?hsPrint(r[f.k],r):f.t==='date'?dmy(r[f.k]):r[f.k];
+ const value=f=>f.k==='itc'?itcPrint(r[f.k]):['hs','hsf'].includes(f.k)?hsPrint(r[f.k],r):f.t==='date'?dmy(r[f.k]):r[f.k];
  const note=name==='Purchase Order & Bill'&&r.poNote?grid(null,[[td('PO Note (Notification / LUT / Destination)','lb'),td(r.poNote,'',3)]]):'';
  return head()+title(name.toUpperCase())+pairs(fields.map(f=>[printLabel(f.l),value(f)]))+note+
- TABLES(def).map(t=>line(t.title,'b')+grid(['SL',...t.cols.map(c=>printLabel(c.l))],filled(r[t.k]).map((i,n)=>[td(n+1),...t.cols.map(c=>td(c.k==='hs'?hsPrint(i[c.k],r,i):c.t==='date'?dmy(i[c.k]):i[c.k],['num','ro'].includes(c.t)?'n':''))]))).join('')+
+ TABLES(def).map(t=>line(t.title,'b')+grid(['SL',...t.cols.map(c=>printLabel(c.l))],filled(r[t.k]).map((i,n)=>[td(n+1),...t.cols.map(c=>td(c.k==='itc'?itcPrint(i[c.k]):['hs','hsf'].includes(c.k)?hsPrint(i[c.k],r,i):c.t==='date'?dmy(i[c.k]):i[c.k],['num','ro'].includes(c.t)?'n':''))]))).join('')+
  (afterItems.length?pairs(afterItems.map(f=>[printLabel(f.l),value(f)])):'')+sign();
 }
 const docFor=(name,r)=>{const d=DOCS[name];return{html:d?d.make(r):genericDoc(name,r),land:!!(d&&d.land)}};
@@ -1118,9 +1164,10 @@ function ask(heading,inner,button,submit){
  const d=popup(`<h2>${heading}</h2><div class="askform">${inner}<p class="msg" role="alert"></p><div class="btns" style="margin:0 0 8px"><button type="button" class="btn blue">${button}</button></div></div>`);
  if(/password/i.test(heading))d.classList.add('passwordDialog');
  const f=d.querySelector('.askform'),b=f.querySelector('.btns button'),msg=f.querySelector('.msg');
+ if(f.querySelector('[data-captcha]'))attachDialogCaptcha(f);
  const go=async()=>{
   if(b.disabled)return;b.disabled=true;msg.textContent='Please wait...';
-  try{const err=await submit(Object.fromEntries([...f.querySelectorAll('input[name]')].map(i=>[i.name,i.value])),d);msg.textContent=err||''}
+  try{const values=Object.fromEntries([...f.querySelectorAll('input[name]')].map(i=>[i.name,i.value]));if(!checkDialogCaptcha(f,values.captcha))msg.textContent='CAPTCHA does not match. Try the new code.';else{const err=await submit(values,d);msg.textContent=err||''}}
   catch(x){msg.textContent='This could not be done: '+x.message}
   b.disabled=false};
  b.onclick=go;onEnter(f,go);
@@ -1128,9 +1175,12 @@ function ask(heading,inner,button,submit){
 }
 const input=(name,label,type='text',value='')=>`<label style="margin-bottom:10px">${label}<input name="${name}" type="${type}" value="${esc(value)}" required autocomplete="${type==='password'?'new-password':'off'}"></label>`;
 const newPass=()=>input('p1','New password (at least 8 characters)','password')+input('p2','Confirm new password','password');
+const captchaField=()=>`<label style="margin-bottom:0">CAPTCHA</label><div class="caprow"><canvas class="captcha-image" data-captcha width="320" height="60" aria-label="CAPTCHA image"></canvas><span class="captcha-fallback" aria-hidden="true"></span><button type="button" class="icon" data-captcha-refresh aria-label="New CAPTCHA">↻</button></div><label style="margin-bottom:10px"><input name="captcha" placeholder="Enter the CAPTCHA" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" required></label>`;
+const dialogCaptchas=new WeakMap();
+function checkDialogCaptcha(form,value){const verify=dialogCaptchas.get(form);return!verify||verify(value)}
 
 function firstSetup(){
- ask('Create the Admin account','<p>This is the first sign in. Choose the Admin User ID and password.</p>'+input('name','Admin name','text','Admin')+input('uid','Admin User ID','text','admin')+input('email','E-mail ID','email')+newPass(),'Create account',async(v,d)=>{
+ ask('Create the Admin account','<p>This is the first sign in. Choose the Admin User ID and password.</p>'+input('name','Admin name','text','Admin')+input('uid','Admin User ID','text','admin')+input('email','E-mail ID','email')+captchaField()+newPass(),'Create account',async(v,d)=>{
   const u=mainAdmin(),err=idProblem(v.uid.trim(),u)||(!EMAIL.test(v.email)?'The e-mail address is not valid.':passProblem(v.p1,v.p2));if(err)return err;
   const code=randomText(12);u.id=v.uid.trim();u.main=true;
   await setPassword(u,v.p1);u.name=v.name.trim();u.email=v.email.trim();u.active=true;
@@ -1144,23 +1194,32 @@ function newCaptcha(){
  captchaText=randomText(5);
  const c=$('#captcha');
  const fallback=$('#captchaFallback');
- if(c){
-  c.textContent=captchaText;
-  const x=c.getContext?c.getContext('2d'):null;
-  if(x){
-   if(fallback){fallback.style.visibility='hidden'}
-   x.clearRect(0,0,c.width,c.height);
-   x.fillStyle='#c9d7ea';x.fillRect(0,0,c.width,c.height);
-   for(let i=0;i<60;i++){x.fillStyle='#7f95b5';x.fillRect(Math.random()*c.width,Math.random()*c.height,2,2)}
-   x.font='bold 30px monospace';x.fillStyle='#111';x.textBaseline='middle';
-   [...captchaText].forEach((ch,i)=>{x.save();x.translate(c.width/2-68+i*34,c.height/2);x.rotate((Math.random()-.5)*.35);x.fillText(ch,0,0);x.restore()});
-  }else if(fallback){
-   fallback.textContent=captchaText;
-   fallback.style.visibility='visible';
-  }
- }
+ drawCaptcha(c,fallback,captchaText);
  $('#cap').value='';
- c?.setAttribute('aria-label','CAPTCHA code: '+captchaText);
+}
+function drawCaptcha(c,fallback,text){
+ if(!c)return;
+ c.textContent='';
+ const x=c.getContext?c.getContext('2d'):null;
+ if(x){
+  if(fallback)fallback.style.visibility='hidden';
+  x.clearRect(0,0,c.width,c.height);
+  x.fillStyle='#c9d7ea';x.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<60;i++){x.fillStyle='#7f95b5';x.fillRect(Math.random()*c.width,Math.random()*c.height,2,2)}
+  x.font='bold 30px monospace';x.fillStyle='#111';x.textBaseline='middle';
+  [...text].forEach((ch,i)=>{x.save();x.translate(c.width/2-68+i*34,c.height/2);x.rotate((Math.random()-.5)*.35);x.fillText(ch,0,0);x.restore()});
+ }else if(fallback){
+  fallback.textContent=text;
+  fallback.style.visibility='visible';
+ }
+}
+function attachDialogCaptcha(form){
+ const c=form.querySelector('[data-captcha]'),fallback=form.querySelector('.captcha-fallback'),input=form.querySelector('[name="captcha"]');
+ let expected='';
+ const refresh=()=>{expected=randomText(5);drawCaptcha(c,fallback,expected);input.value=''};
+ form.querySelector('[data-captcha-refresh]').onclick=refresh;
+ dialogCaptchas.set(form,value=>{const valid=String(value||'').trim().toUpperCase()===expected;refresh();return valid});
+ refresh();
 }
 let captchaText='',fails=0,lockedUntil=0;
 let signing=false;
@@ -1213,29 +1272,33 @@ function otpWindow(heading,inner,button,check,done){
  send.onclick=async()=>{
   send.disabled=true;msg.textContent='Please wait...';
   try{
-   const c=await check(Object.fromEntries([...d.querySelectorAll('input[name]')].map(i=>[i.name,i.value])));
-   if(c.error)msg.textContent=c.error;
-   else if(!c.user.email)msg.textContent='No e-mail is registered for this User ID. Contact the Admin.';
-   else if(!OTP_URL.test(db.otpUrl||''))msg.textContent=NOT_SET;
-   else{await otpCall({action:'send',email:c.user.email});sentTo=c.user;msg.textContent=`OTP sent to ${mask(c.user.email)}. It is valid for 10 minutes.`;d.querySelector('[name="otp"]').focus()}
+   const f=d.querySelector('.askform'),values=Object.fromEntries([...f.querySelectorAll('input[name]')].map(i=>[i.name,i.value]));
+   if(!checkDialogCaptcha(f,values.captcha))msg.textContent='CAPTCHA does not match. Try the new code.';
+   else{
+    const c=await check(values);
+    if(c.error)msg.textContent=c.error;
+    else if(!c.user.email)msg.textContent='No e-mail is registered for this User ID. Contact the Admin.';
+    else if(!OTP_URL.test(db.otpUrl||''))msg.textContent=NOT_SET;
+    else{await otpCall({action:'send',email:c.user.email});sentTo=c.user;msg.textContent=`OTP sent to ${mask(c.user.email)}. It is valid for 10 minutes.`;d.querySelector('[name="otp"]').focus()}
+   }
   }catch(x){msg.textContent='This could not be done: '+x.message}
   send.disabled=false;
  };
  return d;
 }
 function changePassword(){
- otpWindow('Change Password',input('id','User ID','text',$('#uid').value)+input('old','Current password','password')+otpRow+newPass(),'Verify OTP & change password',async v=>{
+ otpWindow('Change Password',input('id','User ID','text',$('#uid').value)+input('old','Current password','password')+captchaField()+otpRow+newPass(),'Verify OTP & change password',async v=>{
   const u=findUser(v.id);return!u||!u.active||!await checkPassword(u,v.old)?{error:'The User ID or current password is wrong.'}:{user:u};
  },'Password changed. Sign in with the new password.');
 }
 function forgotPassword(){
- const d=otpWindow('Forgot your password?',input('id','User ID','text',$('#uid').value)+otpRow+newPass(),'Verify OTP & reset password',async v=>{
+ const d=otpWindow('Forgot your password?',input('id','User ID','text',$('#uid').value)+captchaField()+otpRow+newPass(),'Verify OTP & reset password',async v=>{
   const u=findUser(v.id);return!u||!u.active?{error:'This User ID is not found or not active. Contact the Admin.'}:{user:u};
  },'Password reset. Sign in with the new password.');
  if(db.recovery){d.querySelector('.askform').insertAdjacentHTML('beforeend','<button type="button" class="link" data-rec>Admin: use the recovery code</button>');d.querySelector('[data-rec]').onclick=useRecovery}
 }
 function useRecovery(){
- ask('Reset the Admin password',input('code','Recovery code')+newPass(),'Reset password',async(v,d)=>{
+ ask('Reset the Admin password',input('code','Recovery code')+captchaField()+newPass(),'Reset password',async(v,d)=>{
   if(await hashOf(v.code.trim().toUpperCase(),db.recovery.salt)!==db.recovery.hash)return'The recovery code is wrong.';
   const err=passProblem(v.p1,v.p2);if(err)return err;
   const a=mainAdmin();await setPassword(a,v.p1);user=a;persist();d.remove();$('#uid').value=a.id;tell('Admin password reset. The User ID is '+a.id);
