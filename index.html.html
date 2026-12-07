@@ -88,6 +88,10 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(760px,94vw);max-height
 .items td .itc-control>input{min-width:100px}
 .itc-info{position:absolute;top:calc(100% + 3px);left:0;z-index:30;min-width:260px;max-width:min(520px,85vw);max-height:280px;overflow:auto;border:1px solid #53677d;border-radius:8px;background:#fff;color:#222;white-space:normal;line-height:1.45;box-shadow:0 6px 18px #0003}
 .itc-info strong{display:block;margin-bottom:2px}.itc-info .itc-found{color:#137333}
+.itc-lookup{position:fixed;top:76px;left:calc(50% + 26px);transform:translateX(-50%);z-index:70;width:min(560px,calc(100vw - 76px));max-height:55vh;overflow:hidden;border:1px solid #53677d;border-radius:10px;background:#fff;color:#222;box-shadow:0 12px 36px #0005}
+.itc-lookup-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;background:#f5f6f8;border-bottom:1px solid #dfe3e8}
+.itc-lookup-head button{border:0;background:transparent;color:#53677d;font-size:20px;line-height:1;cursor:pointer}
+.itc-lookup-results{max-height:calc(55vh - 45px);overflow:auto}
 .itc-option{display:flex;width:100%;gap:10px;align-items:flex-start;text-align:left;padding:7px 10px;border:0;border-radius:0;background:#fff;color:#222;cursor:pointer;white-space:normal}
 .itc-option:hover,.itc-option.active{background:#1d5fd1;color:#fff}.itc-option-code{flex:none;font-weight:600}.itc-option-desc{min-width:0}.itc-option-note{padding:7px 10px;color:#667;font-size:12px}
 label.pick{display:inline-flex;gap:6px;align-items:center;cursor:pointer}label.pick>input{margin:0}.grid>label.full{grid-column:1/-1}
@@ -572,7 +576,7 @@ function check(name,r){
  return{err,warn,bad,clear};
 }
 /* ---------- generic form page ---------- */
-let rows=[],deletedRows={},showDeletedRows=false;
+let rows=[],deletedRows={},showDeletedRows=false,activeItcInput=null;
 const PO_NOTE='Purchase Order for procuring goods of concessional rate of GST in term of Notification No.41/2017-Integrated Tax (Rate) dated 23.10.2017. IEC NO. 0205015794 RCMC NO. ER/7/2021-2022 LUT NO. AD190426013339Z DTD. 20.04.2026 Final Destination of Materials : Benapole Bangladesh.';
 const PO_TERMS=[['Price','tPrice','F.O.R. Howrah.'],['GST','tGst','0.1% Extra as we shall Exporting these items.'],['Delivery','tDelivery',''],['Payment','tPayment','100% against Proforma Invoice before dispatch.'],['Warranty','tWarranty','One year from the date of dispatch.'],['Test Certificates','tTest','You will have to provide us with all test certificates and Catalogues.'],['Packing','tPacking','The above rates are inclusive of PVC Drum packing.'],['Freight','tFreight','Inclusive.']];
 /* terms of a saved PO; records of the earlier layout kept one field per term */
@@ -599,7 +603,7 @@ function control(f,id,v){
  if(f.t==='addr')return `<textarea ${a} rows="4" class="addr" placeholder="Name (first line), then address">${esc(v)}</textarea>`;
  if(f.t==='area')return `<textarea ${a} rows="${f.compact?2:3}"${f.compact?' class="compact"':''}>${esc(v)}</textarea>`;
  const isItc=f.k==='itc';
- if(isItc)return `<div class="itc-control"><input ${a} type="text" ${f.t==='ro'?'readonly':''} data-itc-code maxlength="8" inputmode="numeric" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}_itc_options" value="${esc(v)}" autocomplete="off"><div class="itc-info" id="${id}_itc_options" data-itc-info hidden></div></div>`;
+ if(isItc)return `<div class="itc-control"><input ${a} type="text" ${f.t==='ro'?'readonly':''} data-itc-code maxlength="8" inputmode="numeric" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="itcLookup" value="${esc(v)}" autocomplete="off"><div class="itc-info" id="${id}_itc_options" data-itc-info hidden></div></div>`;
  return `<input ${a} type="${f.t==='num'?'number':f.t==='date'?'date':'text'}" ${f.t==='num'?'step="any"':''} ${f.t==='ro'?'readonly':''} value="${esc(v)}" autocomplete="off">`;
 }
 function nextNo(name){const p=FORMS[name].num,n=all(name).reduce((m,x)=>Math.max(m,+(String(x.no).match(/(\d+)$/)||[0,0])[1]),0);return `${p}-${String(n+1).padStart(4,'0')}`}
@@ -663,8 +667,8 @@ function recalc(){
 }
 function drawItems(){
  for(const t of TABLES(FORMS[page])){const term=t.cols[0].k==='term',numbered=term||t.terms;
- const active=rows[t.k].map((row,n)=>`<tr>${numbered?`<td>${n+1}.</td>`:''}${t.cols.map(c=>`<td${term?' style="width:100%"':''}>${control(c,`${t.p}_${n}_${c.k}`,row[c.k]??'')}</td>`).join('')}<td><button class="btn red" data-x="${n}" aria-label="Delete row">Delete</button></td></tr>`).join('');
- const archived=showDeletedRows?(deletedRows[t.k]||[]).map((entry,n)=>`<tr class="del">${numbered?'<td>Deleted</td>':''}${t.cols.map(c=>`<td>${esc(entry.row[c.k]??'')}</td>`).join('')}<td><button class="btn green" data-restore-row="${t.k}" data-restore-index="${n}">↩ Restore</button></td></tr>`).join(''):'';
+ const active=rows[t.k].map((row,n)=>`<tr>${numbered?`<td>${n+1}.</td>`:''}${t.cols.map(c=>`<td${term?' style="width:100%"':''}>${control(c,`${t.p}_${n}_${c.k}`,row[c.k]??'')}</td>`).join('')}<td><button type="button" class="btn red" data-x="${n}" aria-label="Delete row">Delete</button></td></tr>`).join('');
+ const archived=showDeletedRows?(deletedRows[t.k]||[]).map((entry,n)=>`<tr class="del">${numbered?'<td>Deleted</td>':''}${t.cols.map(c=>`<td>${esc(entry.row[c.k]??'')}</td>`).join('')}<td><button type="button" class="btn green" data-restore-row="${t.k}" data-restore-index="${n}">↩ Restore</button></td></tr>`).join(''):'';
  $('#t_'+t.k).innerHTML=(numbered?'':`<tr>${t.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}<th></th></tr>`)+active+archived;
  }
 }
@@ -685,37 +689,51 @@ function showItcInfo(input){
  const box=input.closest('.itc-control')?.querySelector('[data-itc-info]');
  if(!box)return;
  const code=input.value;
- if(!code){box.hidden=true;input.setAttribute('aria-expanded','false');return}
+ if(!input.readOnly)box.hidden=true;
+ if(!code){box.hidden=true;if(activeItcInput===input)closeItcLookup();input.setAttribute('aria-expanded','false');return}
  if(/^\d{8}$/.test(code)&&validTariff(code)){
   const description=tariffDesc(code)||'Description is not available in the imported tariff list.';
   if(input.readOnly){
    box.innerHTML=`<div class="itc-option-note"><strong>ITC HS ${hsDots(code)}</strong><div>${esc(description)}</div><span class="itc-found">✓ Found in the Indian Customs Tariff list</span></div>`;
    box.hidden=false;box.setAttribute('role','note');input.setAttribute('aria-expanded','false');return;
   }
-  box.innerHTML=`<button type="button" class="itc-option active" role="option" aria-selected="true" data-itc-option="${code}"><span class="itc-option-code">${hsDots(code)}</span><span class="itc-option-desc">${esc(description)}</span></button><div class="itc-option-note itc-found">✓ Found in the Indian Customs Tariff list</div>`;
-  box.hidden=false;box.setAttribute('role','listbox');input.setAttribute('aria-expanded','true');
-  box.onpointerdown=e=>{if(e.target.closest('[data-itc-option]'))e.preventDefault()};
-  box.onclick=e=>{const option=e.target.closest('[data-itc-option]');if(option)selectItcCode(input,option.dataset.itcOption)};
+  if(document.activeElement!==input){box.hidden=true;input.setAttribute('aria-expanded','false');return}
+  renderItcLookup(input,`<button type="button" class="itc-option active" role="option" aria-selected="true" data-itc-option="${code}"><span class="itc-option-code">${hsDots(code)}</span><span class="itc-option-desc">${esc(description)}</span></button><div class="itc-option-note itc-found">✓ Found in the Indian Customs Tariff list</div>`);
+  input.setAttribute('aria-expanded','true');
   return;
  }
- if(code.length>=8){box.hidden=true;input.setAttribute('aria-expanded','false');return}
- if(input.readOnly){box.hidden=true;input.setAttribute('aria-expanded','false');return}
+ box.hidden=true;
+ if(code.length>=8||input.readOnly||document.activeElement!==input){input.setAttribute('aria-expanded','false');return}
  const matches=[...new Set((db.hs||[]).map(tariffCode).filter(c=>/^\d{8}$/.test(c)&&c.startsWith(code)))].sort();
  if(!matches.length){
-  box.innerHTML=`<div class="itc-option-note">No Indian Customs Tariff codes start with ${esc(code)}.</div>`;
-  box.hidden=false;box.setAttribute('role','status');input.setAttribute('aria-expanded','true');return;
+  renderItcLookup(input,`<div class="itc-option-note">No Indian Customs Tariff codes start with ${esc(code)}.</div>`);
+  input.setAttribute('aria-expanded','true');return;
  }
  const active=Math.min(+(input.dataset.itcActive||0),Math.min(matches.length,12)-1);
  input.dataset.itcActive=active;
- box.innerHTML=matches.slice(0,12).map((c,n)=>`<button type="button" class="itc-option${n===active?' active':''}" role="option" aria-selected="${n===active}" data-itc-option="${c}"><span class="itc-option-code">${hsDots(c)}</span><span class="itc-option-desc">${esc(tariffDesc(c)||'Description not available in the imported tariff list.')}</span></button>`).join('')+(matches.length>12?'<div class="itc-option-note">Type more digits to narrow the results.</div>':'');
- box.hidden=false;box.setAttribute('role','listbox');input.setAttribute('aria-expanded','true');
- box.onpointerdown=e=>{if(e.target.closest('[data-itc-option]'))e.preventDefault()};
- box.onclick=e=>{const option=e.target.closest('[data-itc-option]');if(option)selectItcCode(input,option.dataset.itcOption)};
+ renderItcLookup(input,matches.slice(0,12).map((c,n)=>`<button type="button" class="itc-option${n===active?' active':''}" role="option" aria-selected="${n===active}" data-itc-option="${c}"><span class="itc-option-code">${hsDots(c)}</span><span class="itc-option-desc">${esc(tariffDesc(c)||'Description not available in the imported tariff list.')}</span></button>`).join('')+(matches.length>12?'<div class="itc-option-note">Type more digits to narrow the results.</div>':''));
+ input.setAttribute('aria-expanded','true');
+}
+function renderItcLookup(input,html){
+ const lookup=$('#itcLookup'),results=$('#itcLookupResults');
+ if(!lookup||!results)return;
+ activeItcInput=input;
+ results.innerHTML=html;
+ lookup.hidden=false;
+ results.onpointerdown=e=>{if(e.target.closest('[data-itc-option]'))e.preventDefault()};
+ results.onclick=e=>{const option=e.target.closest('[data-itc-option]');if(option)selectItcCode(activeItcInput,option.dataset.itcOption)};
+}
+function closeItcLookup(){
+ const lookup=$('#itcLookup');
+ if(lookup)lookup.hidden=true;
+ if(activeItcInput)activeItcInput.setAttribute('aria-expanded','false');
+ activeItcInput=null;
 }
 function selectItcCode(input,code){
  if(!validTariff(code))return;
  input.value=code;delete input.dataset.itcActive;showItcInfo(input);
  input.dispatchEvent(new Event('input',{bubbles:true}));
+ closeItcLookup();
 }
 function formChange(e){
  const def=FORMS[page],k=e.target.dataset.k;if(!k)return;
@@ -833,7 +851,9 @@ function action(a,id){
 }
 function formPage(){
  const def=FORMS[page];
+ closeItcLookup();
  $('#main').innerHTML=`<div class="card" id="form">${LOGO()}<h2>Form ${esc(page)}</h2><div id="ai"></div><div class="grid" id="fields"></div>
+ <div class="itc-lookup" id="itcLookup" role="dialog" aria-label="Indian Customs Tariff matches" hidden><div class="itc-lookup-head"><strong>Indian Customs Tariff matches</strong><button type="button" data-itc-close aria-label="Close ITC HS suggestions">×</button></div><div class="itc-lookup-results" id="itcLookupResults"></div></div>
  ${TABLES(def).length?'<div class="bar"><label><input type="checkbox" id="showSubformDeleted"> Show deleted subform rows</label></div>':''}
  ${TABLES(def).map(t=>`<h3>${esc(t.title)}</h3><div class="scroll"><table class="items${t.terms?' terms':''}" id="t_${t.k}"></table></div><div class="btns"><button class="btn grey" data-add="${t.k}">${t.add}</button>${t.k==='items'?'<span id="x0"></span>':''}</div>`).join('')}
  ${def.afterItems?.length?'<div class="grid" id="afterItems"></div>':''}
@@ -844,27 +864,28 @@ function formPage(){
  showDeletedRows=false;say('','Ready. I will check this form before saving.');
  fill(blank(page));drawList();
  $('#form').oninput=e=>{if(e.target.tagName!=='SELECT')formChange(e)};$('#form').onchange=formChange;
+ $('#form').onfocusin=e=>{if(e.target.matches('[data-itc-code]')&&activeItcInput!==e.target)closeItcLookup()};
  $('#form').onkeydown=e=>{
   const input=e.target;if(!input.matches('[data-itc-code]'))return;
-  const options=[...input.closest('.itc-control').querySelectorAll('[data-itc-option]')];
+  if(e.key==='Escape'){closeItcLookup();return}
+  const options=[...$('#itcLookupResults').querySelectorAll('[data-itc-option]')];
   if(!options.length)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
    e.preventDefault();const step=e.key==='ArrowDown'?1:-1,current=+(input.dataset.itcActive||0);
    input.dataset.itcActive=(current+step+options.length)%options.length;showItcInfo(input);
   }else if(e.key==='Enter'){
    const option=options[+(input.dataset.itcActive||0)];if(option){e.preventDefault();selectItcCode(input,option.dataset.itcOption)}
-  }else if(e.key==='Escape'){
-   input.closest('.itc-control').querySelector('[data-itc-info]').hidden=true;input.setAttribute('aria-expanded','false');
   }
  };
+ $('#form').onpointerdown=e=>{if(!e.target.closest('[data-itc-code],#itcLookup'))closeItcLookup()};
  $('#save').onclick=async()=>{const button=$('#save');button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Saving…';try{await save()}catch(error){say('err','Not saved. An unexpected error occurred:',[error.message||String(error)]);scrollTo(0,0)}finally{if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='💾 Save'}}};$('#rev').onclick=review;$('#new').onclick=()=>{editing=null;render();askDate()};$('#print').onclick=()=>preview(page,recalc());if($('#close'))$('#close').onclick=()=>go('Dashboard');
- $('#form').onclick=e=>{const sel=e.target.closest('[data-sel]'),low=e.target.closest('[data-l1]');
+ $('#form').onclick=e=>{if(e.target.closest('[data-itc-close]'))return closeItcLookup();const sel=e.target.closest('[data-sel]'),low=e.target.closest('[data-l1]');
   if(sel||low){const r=recalc(),v=sel?r['v'+sel.dataset.sel]:r.l1name;if(!v)return tell('Enter the qty and all three Vendor prices first.');$('#f_selected').value=v;return recalc()}
   const add=e.target.closest('[data-add]'),del=e.target.closest('[data-x]'),restore=e.target.closest('[data-restore-row]'),ex=e.target.closest('[data-extra]');
   if(ex)return def.extra[+ex.dataset.extra][2]();
   if(!add&&!del&&!restore)return;const now=collect();for(const t of TABLES(def))rows[t.k]=now[t.k];
   if(add)rows[add.dataset.add].push({});
-  else if(del){const k=del.closest('table').id.slice(2),index=+del.dataset.x;deletedRows[k].push({index,row:rows[k].splice(index,1)[0]})}
+  else if(del){const table=del.closest('table.items'),k=table&&table.id.slice(2),index=Number(del.dataset.x);if(!k||!rows[k]||!Number.isInteger(index)||index<0||index>=rows[k].length)return;const row=rows[k].splice(index,1)[0];deletedRows[k].push({index,row})}
   else{const k=restore.dataset.restoreRow,entry=deletedRows[k].splice(+restore.dataset.restoreIndex,1)[0];if(entry)rows[k].splice(Math.min(entry.index,rows[k].length),0,entry.row)}
   drawItems();recalc()};
  if($('#showSubformDeleted'))$('#showSubformDeleted').onchange=e=>{showDeletedRows=e.target.checked;drawItems()};
