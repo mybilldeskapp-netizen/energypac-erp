@@ -123,10 +123,14 @@ td{border-bottom-color:#c3cad6}.card{border:1px solid #c3cad6}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:12px}.legend i,.ctab i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 .ctab{margin-top:8px;white-space:normal;font-size:12px}.ctab td{vertical-align:top}
 #sheet.a4{width:777px}#sheet.a4 .lh .ln{margin-left:155px}.grid>label.newrow{grid-column-start:1}@media(max-width:900px){.grid>label.newrow{grid-column-start:auto}}
+#fields>.buyer-contract-pair{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,.7fr) 180px;gap:14px;align-items:start}
 #fields>.contract-pair{grid-column:1/-1;display:grid;grid-template-columns:220px 180px;gap:14px;align-items:start}
 #fields>.contract-pair label{min-width:0}
 #fields>.contract-pair input{min-width:0}
-@media(max-width:520px){#fields>.contract-pair{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}}
+#fields>.buyer-contract-pair label{min-width:0}
+#fields>.buyer-contract-pair input{min-width:0}
+@media(max-width:900px){#fields>.buyer-contract-pair{grid-template-columns:minmax(180px,1fr) minmax(160px,.8fr) 170px}}
+@media(max-width:520px){#fields>.buyer-contract-pair{grid-template-columns:1fr 1fr;gap:8px}#fields>.buyer-contract-pair>label:first-child{grid-column:1/-1}}
 tr.red{background:transparent}tr.red td{color:#d00000;background:transparent}tr.blue td{color:#0b45d9}tr.red td .btn,tr.blue td .btn{color:#fff}
 @media print{#sheet.a4{width:100%}}
 dialog.datebox{width:min(240px,92vw);margin-top:18vh;padding:12px}.datebox input{font-size:18px;text-align:center;letter-spacing:1px}
@@ -787,11 +791,13 @@ function fill(r){
  if(def.f.some(f=>f.k==='applicant'&&f.t==='addr')){r={...r};if(!r.applicant&&r.client)r.applicant=partyText(r.client);if(r.consAddr){r.consigned=[r.consigned,r.consAddr].filter(Boolean).join('\n');r.consAddr=''}}
  const labelMarkup=(f,value)=>`<label data-field="${esc(f.k)}">${esc(f.l)}${f.req?' *':''}${control(f,'f_'+f.k,value??'')}</label>`;
  const fieldMarkup=f=>{
-  if(f.k==='contractDate')return '';
-  if(f.k==='contractNo'){
+  if(f.k==='buyer'){
+   const noField=def.f.find(x=>x.k==='contractNo');
    const dateField=def.f.find(x=>x.k==='contractDate');
-   return `<div class="contract-pair">${labelMarkup(f,r[f.k]??'')}${dateField?labelMarkup(dateField,r.contractDate??''):''}</div>`;
+   return `<div class="buyer-contract-pair">${labelMarkup(f,r[f.k]??'')}${noField?labelMarkup(noField,r.contractNo??''):''}${dateField?labelMarkup(dateField,r.contractDate??''):''}</div>`;
   }
+  if(f.k==='contractDate')return '';
+  if(f.k==='contractNo')return '';
   return `<label class="${f.full?'full':f.wide?'wide':f.half?'half':f.tall?'tall':f.newRow?'newrow':''}">${esc(f.l)}${f.req?' *':''}${control(f,'f_'+f.k,r[f.k]??'')}</label>`;
  };
  $('#fields').innerHTML=def.f.filter(f=>!def.afterItems||!def.afterItems.includes(f.k)).map(fieldMarkup).join('');
