@@ -43,7 +43,7 @@ nav .locked{opacity:.45}
 #app{margin-left:52px}
 header{background:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;position:sticky;top:0;z-index:4}
 header select{width:auto}
-#rates{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:#667}#rates input{width:66px;margin-left:3px}
+#rates{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:#667}#rates input{width:66px;margin-left:3px}#rates small{font-size:10px;color:#667}
 #crumb{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 16px 0;color:#566;font-size:13px}
 main{padding:10px 16px 30px}
 .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
@@ -84,7 +84,7 @@ tr.del td{text-decoration:line-through;color:#999}
 .pipe{flex-wrap:wrap;gap:10px}#dk>*,#dk .d4>*,#dk .d2>*{min-width:0}
 @media(max-width:560px){#dk .d4{grid-template-columns:minmax(0,1fr)}#dk{padding:8px}.dhead input,.dhead select{width:100%}}
 dialog{border:0;border-radius:12px;padding:16px;width:min(760px,94vw);max-height:86vh;margin:auto;box-shadow:0 12px 50px #0006}dialog td{white-space:pre-wrap;vertical-align:top}
-.itc-control{display:block;position:relative;margin-top:4px;z-index:1}.itc-control:focus-within{z-index:30}.itc-control>input{margin:0}
+.itc-control{display:block;position:relative;margin-top:4px;z-index:1}.itc-control:focus-within{z-index:30}.itc-control>input{margin:0}.itc-control>input:focus{border-color:#b88719;box-shadow:0 0 0 2px #b8871933}
 .items td .itc-control>input{min-width:100px}
 .itc-info{position:absolute;top:calc(100% + 3px);left:0;z-index:30;min-width:260px;max-width:min(520px,85vw);max-height:280px;overflow:auto;border:1px solid #53677d;border-radius:8px;background:#fff;color:#222;white-space:normal;line-height:1.45;box-shadow:0 6px 18px #0003}
 .itc-info strong{display:block;margin-bottom:2px}.itc-info .itc-found{color:#137333}
@@ -309,7 +309,10 @@ const find=(n,k,v)=>v?live(n).find(x=>x[k]===v):undefined;
 const uniq=a=>[...new Set(a.filter(Boolean))];
 const names=(n,k)=>()=>uniq(live(n).map(x=>x[k]));
 const rate=c=>num(db.rates[c])||1;
+const LIVE_CURRENCIES=['USD','GBP','BDT','EUR'];
+const rateInputValue=c=>{const value=c==='INR'?1:num(db.rates[c]);return value?String(Number(value.toPrecision(8))):''};
 let user=db.users[0], page='Dashboard', editing=null;
+let rateStatus='Live rates: waiting for the first update.',rateRefreshTimer=null,rateFetchPending=false,manualRateRevision=0;
 const busy=()=>editing!==null||!!document.querySelector('dialog[open]')||!!$('#main input:focus, #main select:focus, #main textarea:focus');
 
 /* ---------- menu ---------- */
@@ -319,8 +322,8 @@ const MENU=[['📊','Dashboard',[]],
 ['💼','Sales',[['📄','Proforma Invoice'],['🏦','LC Details'],['🧾','Sales Invoice'],['💵','Client payment received'],['🚢','Data Entry (Shipment)']]],
 ['🚚','Logistics',[['📝','Data Entry (Logistics)'],['🚛','Transporter Billing & Payment'],['🛃','C&F Billing & Payment']]],
 ['🏬','Inventory',[['📥','Stock In (GRN)'],['📤','Stock Out (Issue)'],['🔧','Stock Adjustment'],['🏬','Warehouse Stock'],['📒','Stock Ledger']]],
-['👥','HR',[['🗓️','Daily Attendance'],['🪪','Staff Master'],['💰','Salary / Payroll']]],
-['📈','Reports',[['📈','Profit & Loss Report'],['📆','Financial Year Summary'],['👥','Client & Vendor Report'],['🧾','Purchase Order Details'],['📄','Proforma Invoice Details'],['💸','Vendor Payment Report'],['🏦','LC Details Report'],['💰','Sales Invoice Details'],['💰','Client Payment Details'],['🧮','Costing vs Actual'],['📋','Export / Import Register']]],
+['👥','HR',[['🗓️','Daily Attendance'],['🪪','Staff Master'],['💰','Salary / Payroll'],['📈','Profit & Loss Report']]],
+['📈','Reports',[['📆','Financial Year Summary'],['👥','Client & Vendor Report'],['🧾','Purchase Order Details'],['📄','Proforma Invoice Details'],['💸','Vendor Payment Report'],['🏦','LC Details Report'],['💰','Sales Invoice Details'],['💰','Client Payment Details'],['🧮','Costing vs Actual'],['📋','Export / Import Register'],['📦','Purchase & Sales Quantity Balance Report']]],
 ['⚙️','Setting',[['⚙️','Settings']]]];
 const can=m=>user.role==='Admin'||m==='Dashboard'||(m!=='Setting'&&user.menus.includes(m));
 
@@ -497,6 +500,7 @@ const lutIndex=salesForm.f.findIndex(f=>f.k==='lut');
 const lutField=salesForm.f.splice(lutIndex,1)[0];
 salesForm.f.splice(salesForm.f.findIndex(f=>f.k==='totalInr')+1,0,lutField);
 salesForm.afterItems=['narration'];
+Object.values(FORMS).forEach(def=>{if(!def.f.some(f=>f.k==='lut'))def.f.push({k:'lut',l:'LUT No. & Date'})});
 /* ---------- stock ---------- */
 function moves(){
  const out=[];const add=(d,doc,type,wh,i,q)=>{if(i.product&&q)out.push({date:d,doc,type,wh:wh||'Bonded Warehouse',product:i.product,unit:i.unit||'',qty:q})};
@@ -632,6 +636,7 @@ function blank(name){
  for(const f of def.f)if(f.t==='date'&&['date','billDate'].includes(f.k))r[f.k]=workDate||today();
  if(def.numFn)r.no=def.numFn();else if(def.num&&def.f.some(f=>f.k==='no'))r.no=nextNo(name);
  if(r.currency&&def.f.some(f=>f.k==='rate'))r.rate=rate(r.currency);
+ if(def.f.some(f=>f.k==='lut')&&!r.lut)r.lut=db.co&&db.co.lut||'';
  if(name==='Purchase Order & Bill'){const prev=live(name).slice(-1)[0];r.items3=poTerms(prev);r.poNote=prev?prev.poNote||'':PO_NOTE}
  return r;
 }
@@ -1229,7 +1234,7 @@ async function trySignIn(){
  }
  fails=0;say('');
  try{$('#remember').checked?localStorage.setItem('eel-remember',u.id):localStorage.removeItem('eel-remember')}catch(_){}
- user=u;$('#pwd').value='';$('#who').textContent=`${user.name} (${user.role})`;$('#login').hidden=true;$('#shell').hidden=false;buildShell();drawRates();go('Dashboard');
+ user=u;$('#pwd').value='';$('#who').textContent=`${user.name} (${user.role})`;$('#login').hidden=true;$('#shell').hidden=false;buildShell();drawRates();go('Dashboard');startCurrencyTicker();
 }
 
 const OTP_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[\w-]+\/exec$/;
@@ -1375,10 +1380,12 @@ function pnl(){
 }
 const MONEYK=/INR|Amount|Total|Value|Sales|Received|Purchase|Expenses|Logistics|DBK|Profit|Balance|Pending|Paid/i;
 function report(title,head,body,extra='',foot=''){
- $('#main').innerHTML=`<div class="card">${LOGO()}<h2>${esc(title)}</h2>${extra}<div class="btns" style="margin:0 0 12px"><button class="btn" id="print">🖨️ Print</button><button class="btn green" id="xl">📗 Excel</button></div><div class="scroll"><table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${body.map(r=>`<tr>${r.map(v=>typeof v==='number'?`<td class="n">${money(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">No data.</td></tr>`}</table></div>${foot?`<div class="total">${foot}</div>`:''}</div>`;
+ $('#main').innerHTML=`<div class="card">${LOGO()}<h2>${esc(title)}</h2>${extra}<div class="bar"><input type="search" id="reportSearch" placeholder="🔍 Search this report..."></div><div class="btns" style="margin:0 0 12px"><button class="btn" id="print">🖨️ Print</button><button class="btn green" id="xl">📗 Excel</button></div><div class="scroll"><table id="reportTable"><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${body.map(r=>`<tr data-report-row>${r.map(v=>typeof v==='number'?`<td class="n">${money(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">No data.</td></tr>`}${body.length?`<tr id="reportNoMatch" hidden><td colspan="${head.length}">No matching rows.</td></tr>`:''}</table></div>${foot?`<div class="total">${foot}</div>`:''}</div>`;
+ $('#reportSearch').oninput=e=>{const q=e.target.value.trim().toLowerCase(),rows=$$('#reportTable [data-report-row]');let found=0;rows.forEach(row=>{row.hidden=!!q&&!row.textContent.toLowerCase().includes(q);if(!row.hidden)found++});const noMatch=$('#reportNoMatch');if(noMatch)noMatch.hidden=!q||found>0};
  $('#print').onclick=()=>showSheet(title,reportDoc(title,head,body),true);$('#xl').onclick=()=>excelHtml(title,reportDoc(title,head,body),true);
 }
 let flt={};
+const reportSelect=(id,label,values,value)=>`<label>${label}<select id="${id}"><option value="">All</option>${values.map(v=>`<option value="${esc(v)}"${v===value?' selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
 function pnlReport(){
  const y=+$('#fy').value;if(flt.fy===undefined)flt={fy:String(y),from:'',to:'',client:''};
  const data=pnl().filter(r=>(flt.fy==='custom'?(!flt.from||r.date>=flt.from)&&(!flt.to||r.date<=flt.to):fyStart(r.date)===+flt.fy)&&(!flt.client||r.client===flt.client));
@@ -1404,10 +1411,56 @@ function fySummary(){
  `7-YEAR TOTAL – Sales ₹ ${t('sales')} | Received ₹ ${t('rec')} | Purchase ₹ ${t('buy')} | Expenses ₹ ${t('exp')} | Profit / Loss ₹ ${t('profit')}`);
 }
 function listReport(title,form){const def=FORMS[form],cols=columns(def);report(title,cols.map(k=>labelOf(def,k)),fyRows(form,+$('#fy').value).map(x=>cols.map(k=>x[k]??'')))}
+function clientVendorReport(){
+ const partyType=flt.partyType||'',tradeType=flt.tradeType||'';
+ const parties=live('Party').filter(x=>(!partyType||x.ptype===partyType)&&(!tradeType||x.trade===tradeType));
+ report('Client & Vendor Report',['Party Type','Name','Trade Type','Country','GST / Tax ID','Bank','Account No.'],parties.map(x=>[x.ptype,x.name,x.trade,x.country,x.gst,x.bank,x.acno]),
+ `<div class="grid">${reportSelect('partyType','Party Type',['Client','Vendor','Both'],partyType)}${reportSelect('tradeType','Trade Type',['Export','Import','Merchant Trade','Domestic (India)'],tradeType)}</div>`);
+ $('#partyType').onchange=e=>{flt.partyType=e.target.value;clientVendorReport()};
+ $('#tradeType').onchange=e=>{flt.tradeType=e.target.value;clientVendorReport()};
+}
+function purchaseOrderReport(){
+ const purchaseType=flt.purchaseOrderType||'',def=FORMS['Purchase Order & Bill'],cols=columns(def);
+ const data=fyRows('Purchase Order',+$('#fy').value).filter(x=>!purchaseType||x.ptype===purchaseType);
+ report('Purchase Order Details',cols.map(k=>labelOf(def,k)),data.map(x=>cols.map(k=>x[k]??'')),
+ `<div class="grid">${reportSelect('purchaseOrderType','Purchase Type',['Export','Import','Domestic'],purchaseType)}</div>`);
+ $('#purchaseOrderType').onchange=e=>{flt.purchaseOrderType=e.target.value;purchaseOrderReport()};
+}
+function purchaseSalesBalanceReport(){
+ const purchaseType=flt.qtyPurchaseType||'',saleType=flt.qtySaleType||'',clientType=flt.qtyClientType||'';
+ const partyType=name=>(find('Party','name',name)||{}).ptype||'';
+ const purchases=live('Purchase Order').filter(x=>!purchaseType||x.ptype===purchaseType);
+ const sales=live('Sales Invoice').filter(x=>(!saleType||x.salesType===saleType)&&(!clientType||partyType(x.client)===clientType||(partyType(x.client)==='Both'&&clientType==='Client')));
+ const byProduct=new Map(),entry=product=>{if(!byProduct.has(product))byProduct.set(product,{pos:new Set(),vendors:new Set(),purchaseInvoices:new Set(),purchaseQty:0,salesInvoices:new Set(),salesQty:0});return byProduct.get(product)};
+ purchases.forEach(po=>{
+  const ordered=po.items||[],received=po.items2||[];
+  const products=uniq([...ordered.map(x=>x.product),...received.map(x=>x.product)]);
+  products.forEach(product=>{
+   const receipts=received.filter(x=>x.product===product),lines=receipts.length?receipts:ordered.filter(x=>x.product===product),row=entry(product);
+   if(po.no)row.pos.add(po.no);if(po.vendor)row.vendors.add(po.vendor);
+   receipts.forEach(x=>{if(x.vtaxNo)row.purchaseInvoices.add(x.vtaxNo)});
+   row.purchaseQty+=lines.reduce((total,x)=>total+num(x.qty),0);
+  });
+ });
+ sales.forEach(invoice=>(invoice.items||[]).forEach(line=>{
+  const product=String(line.product||'').trim();if(!product)return;
+  const row=entry(product);if(invoice.no)row.salesInvoices.add(invoice.no);row.salesQty+=num(line.qty);
+ }));
+ const rows=[...byProduct].sort(([a],[b])=>a.localeCompare(b)).map(([product,row])=>[
+  [...row.pos].join(', '),[...row.vendors].join(', '),product,[...row.purchaseInvoices].join(', '),
+  r2(row.purchaseQty),[...row.salesInvoices].join(', '),r2(row.salesQty),r2(row.purchaseQty-row.salesQty)
+ ]);
+ report('Purchase & Sales Quantity Balance Report',['PO No.','Vendor Name','Product Name','Purchase Invoice No.','Purchase Qty.','Sales Invoice No.','Sales Qty.','Balance Qty.'],rows,
+ `<div class="grid">${reportSelect('qtyPurchaseType','Purchase Type',['Export','Import','Domestic'],purchaseType)}${reportSelect('qtySaleType','Sale Type',['Export Leg','Import Leg','Domestic (India)','Merchant Trade'],saleType)}${reportSelect('qtyClientType','Client Type',['Client','Vendor','Both'],clientType)}</div>`);
+ $('#qtyPurchaseType').onchange=e=>{flt.qtyPurchaseType=e.target.value;purchaseSalesBalanceReport()};
+ $('#qtySaleType').onchange=e=>{flt.qtySaleType=e.target.value;purchaseSalesBalanceReport()};
+ $('#qtyClientType').onchange=e=>{flt.qtyClientType=e.target.value;purchaseSalesBalanceReport()};
+}
 const REPORTS={
  'Profit & Loss Report':()=>{pnlReport()},'Financial Year Summary':fySummary,
- 'Client & Vendor Report':()=>report('Client & Vendor Report',['Party type','Name','Trade type','Country','GST / Tax ID','Bank','Account No.'],live('Party').map(x=>[x.ptype,x.name,x.trade,x.country,x.gst,x.bank,x.acno])),
- 'Purchase Order Details':()=>listReport('Purchase Order Details','Purchase Order & Bill'),
+ 'Client & Vendor Report':clientVendorReport,
+ 'Purchase Order Details':purchaseOrderReport,
+ 'Purchase & Sales Quantity Balance Report':purchaseSalesBalanceReport,
  'Proforma Invoice Details':()=>listReport('Proforma Invoice Details','Proforma Invoice'),
  'Vendor Payment Report':()=>listReport('Vendor Payment Report','Vendor payment'),
  'LC Details Report':()=>listReport('LC Details Report','LC Details'),
@@ -1491,7 +1544,7 @@ const checks=(pre,sel=[],view=false)=>`<div style="display:flex;gap:14px;flex-wr
 function settings(){
  const savedTariff=db.hs.map(code=>tariffDesc(code)?`${code} - ${tariffDesc(code)}`:code).join('\n');
  $('#main').innerHTML=`<div class="card" id="itcCard">${LOGO()}<h2>ITC HS Code Tariff List (ICEGATE)</h2><p id="hsStatus">Paste ITC HS codes, one per line, optionally followed by the description (for example 8481.80.90 Other valves). Codes loaded now: ${db.hs.length}.</p><label for="hsPaste">Paste codes and descriptions here<textarea id="hsPaste" rows="7" style="height:132px;resize:vertical" placeholder="8481.80.90 Other valves&#10;8546.90.10 Other electrical insulators">${esc(savedTariff)}</textarea></label><div class="btns"><button type="button" class="btn blue" id="hsSave">💾 Save Tariff List</button><button type="button" class="btn grey" id="hsClear">🧹 Clear List</button></div></div>
- <div class="card">${LOGO()}<h2>Currency Rates (1 unit = INR)</h2><div class="grid">${Object.entries(db.rates).map(([c,v])=>`<label>${c}<input type="number" step="any" data-rate="${c}" value="${v}"${c==='INR'?' readonly':''}></label>`).join('')}</div></div>
+ <div class="card">${LOGO()}<h2>Currency Rates (1 currency unit = INR)</h2><div class="grid">${['INR',...LIVE_CURRENCIES].map(c=>`<label>1 ${c} = <input type="number" min="0" step="any" data-rate="${c}" value="${rateInputValue(c)}"${c==='INR'?' readonly':''}> INR</label>`).join('')}</div></div>
  ${userCards(checks)}`;
  dataCards();companyCard();
  const hsEntries=()=>{
@@ -1523,12 +1576,56 @@ function settings(){
 }
 
 /* ---------- shell ---------- */
-function setRate(c,v){if(user.role!=='Admin'||!(+v>0)){drawRates();return}db.rates[c]=+v;persist();drawRates();if(page==='Dashboard'||page==='Settings')render()}
-function drawRates(){$('#rates').innerHTML=['USD','EUR','GBP','BDT'].map(c=>`<label>${c} ₹<input style="display:inline;margin:0 0 0 3px;width:66px" type="number" step="any" data-h="${c}" value="${db.rates[c]}"${user.role==='Admin'?'':' readonly'}></label>`).join('');$$('[data-h]').forEach(i=>i.onchange=()=>setRate(i.dataset.h,i.value))}
+async function setRate(c,v){
+ const quote=Number(v);
+ if(user.role!=='Admin'||c==='INR'||!Number.isFinite(quote)||quote<=0){drawRates();syncRateInputs();return}
+ const previous=db.rates[c],previousSnapshot=last,previousLogLength=(db.log||[]).length;db.rates[c]=quote;manualRateRevision++;
+ if(await persist()){rateStatus='Manual rate saved · live refresh every 60 seconds.'}
+ else{db.rates[c]=previous;db.log.length=previousLogLength;last=previousSnapshot;rateStatus='Manual rate was not saved; previous value restored.'}
+ drawRates();syncRateInputs();
+}
+function updateRateStatus(){const status=$('#rateStatus');if(status){status.textContent=rateStatus;status.title=rateStatus}$('#rates').title=rateStatus}
+function syncRateInputs(){$$('[data-rate]').forEach(input=>input.value=rateInputValue(input.dataset.rate))}
+function drawRates(){
+ $('#rates').innerHTML=LIVE_CURRENCIES.map(c=>`<label>1 ${c} = <input style="display:inline;margin:0 0 0 3px;width:66px" type="number" min="0" step="any" data-h="${c}" value="${rateInputValue(c)}"${user.role==='Admin'?'':' readonly'}> INR</label>`).join('')+'<small id="rateStatus" aria-live="polite"></small>';
+ $$('[data-h]').forEach(i=>i.onchange=()=>setRate(i.dataset.h,i.value));
+ updateRateStatus();
+}
+async function refreshLiveRates(){
+ if(rateFetchPending||!user)return;
+ if(document.activeElement&&document.activeElement.matches('[data-h], [data-rate]'))return;
+ rateFetchPending=true;const revision=manualRateRevision,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch('https://open.er-api.com/v6/latest/INR',{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(data.result!=='success'||data.base_code!=='INR'||!data.rates)throw new Error('The currency API returned an invalid INR rate table.');
+  const quotes=Object.fromEntries(LIVE_CURRENCIES.map(c=>[c,Number(data.rates[c])]));
+  if(LIVE_CURRENCIES.some(c=>!Number.isFinite(quotes[c])||quotes[c]<=0))throw new Error('The API response is missing one or more requested rates.');
+  if(revision!==manualRateRevision){rateStatus='Live update skipped to preserve a manual edit.';updateRateStatus();return}
+  const previous=Object.fromEntries(LIVE_CURRENCIES.map(c=>[c,db.rates[c]])),previousSnapshot=last,previousLogLength=(db.log||[]).length;
+  const changed=LIVE_CURRENCIES.some(c=>Math.abs(1/quotes[c]-num(previous[c]))>1e-12);
+  LIVE_CURRENCIES.forEach(c=>db.rates[c]=1/quotes[c]);
+  const saved=!changed||await persist();
+  if(!saved){
+   Object.assign(db.rates,previous);db.log.length=previousLogLength;last=previousSnapshot;rateStatus='Live rates could not be saved; previous values restored.';drawRates();syncRateInputs();return;
+  }
+  rateStatus='Live · updated '+new Date().toLocaleTimeString('en-IN');
+  drawRates();syncRateInputs();
+ }catch(error){
+  rateStatus='Live rates unavailable; previous values kept. '+(error.message||error);
+  updateRateStatus();
+ }finally{clearTimeout(timeout);rateFetchPending=false}
+}
+function startCurrencyTicker(){
+ if(rateRefreshTimer)clearInterval(rateRefreshTimer);
+ refreshLiveRates();
+ rateRefreshTimer=setInterval(refreshLiveRates,60000);
+}
 const menuOf=p=>(MENU.find(([,m,s])=>m===p||s.some(x=>x[1]===p))||MENU[0])[1];
 function render(){
  $('#crumb').hidden=page==='Dashboard';$('#cname').textContent=page;$('#clock').textContent=`${user.id} | ${new Date().toLocaleString('en-IN')}`;
- $('#rates').style.display=page==='Dashboard'?'none':'';
+ $('#rates').style.display='';
  $$('#rail [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===menuOf(page)));
  if(page==='Dashboard')dashboard();else if(page==='Settings')settings();else if(REPORTS[page])REPORTS[page]();else formPage();
 }
