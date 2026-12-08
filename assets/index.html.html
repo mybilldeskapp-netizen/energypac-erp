@@ -492,9 +492,10 @@ const FORMS={
 const salesForm=FORMS['Sales Invoice'];
 salesForm.f=salesForm.f.filter(f=>f.k!=='insurance');
 const contractNoField=salesForm.f.find(f=>f.k==='contractNo');
-Object.assign(contractNoField,{t:'text',wide:1});delete contractNoField.half;
+Object.assign(contractNoField,{t:'text',half:1});delete contractNoField.wide;
 const contractDateIndex=salesForm.f.findIndex(f=>f.k==='contractDate');
 const contractDateField=salesForm.f.splice(contractDateIndex,1)[0];
+contractDateField.half=1;
 salesForm.f.splice(salesForm.f.findIndex(f=>f.k==='contractNo')+1,0,contractDateField);
 const lutIndex=salesForm.f.findIndex(f=>f.k==='lut');
 const lutField=salesForm.f.splice(lutIndex,1)[0];
