@@ -123,6 +123,8 @@ td{border-bottom-color:#c3cad6}.card{border:1px solid #c3cad6}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:12px}.legend i,.ctab i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 .ctab{margin-top:8px;white-space:normal;font-size:12px}.ctab td{vertical-align:top}
 #sheet.a4{width:777px}#sheet.a4 .lh .ln{margin-left:155px}.grid>label.newrow{grid-column-start:1}@media(max-width:900px){.grid>label.newrow{grid-column-start:auto}}
+#fields>label[data-field="contractNo"],#fields>label[data-field="contractDate"]{min-width:0}
+#fields>label[data-field="contractDate"]>input{max-width:180px}
 tr.red{background:transparent}tr.red td{color:#d00000;background:transparent}tr.blue td{color:#0b45d9}tr.red td .btn,tr.blue td .btn{color:#fff}
 @media print{#sheet.a4{width:100%}}
 dialog.datebox{width:min(240px,92vw);margin-top:18vh;padding:12px}.datebox input{font-size:18px;text-align:center;letter-spacing:1px}
@@ -781,7 +783,7 @@ function fill(r){
  if(page==='Data Entry (Logistics)'&&Array.isArray(r.items)){const items=r.items.length?r.items:((r.lr||r.lrdate||r.reporting||r.export||r.unload)?[{}]:[]);r={...r,items:items.map((i,n)=>({...i,lr:i.lr||(n===0?r.lr||'':''),lrdate:i.lrdate||(n===0?r.lrdate||'':''),reporting:i.reporting||(n===0?r.reporting||'':''),export:i.export||(n===0?r.export||'':''),unload:i.unload||(n===0?r.unload||'':'' )}))}}
  if(def.items3)r={...r,items3:poTerms(r)};
  if(def.f.some(f=>f.k==='applicant'&&f.t==='addr')){r={...r};if(!r.applicant&&r.client)r.applicant=partyText(r.client);if(r.consAddr){r.consigned=[r.consigned,r.consAddr].filter(Boolean).join('\n');r.consAddr=''}}
- const fieldMarkup=f=>`<label class="${f.full?'full':f.wide?'wide':f.half?'half':f.tall?'tall':f.newRow?'newrow':''}">${esc(f.l)}${f.req?' *':''}${control(f,'f_'+f.k,r[f.k]??'')}</label>`;
+ const fieldMarkup=f=>`<label data-field="${esc(f.k)}" class="${f.full?'full':f.wide?'wide':f.half?'half':f.tall?'tall':f.newRow?'newrow':''}">${esc(f.l)}${f.req?' *':''}${control(f,'f_'+f.k,r[f.k]??'')}</label>`;
  $('#fields').innerHTML=def.f.filter(f=>!def.afterItems||!def.afterItems.includes(f.k)).map(fieldMarkup).join('');
  if(def.afterItems?.length)$('#afterItems').innerHTML=def.f.filter(f=>def.afterItems.includes(f.k)).map(fieldMarkup).join('');
  for(const f of def.f)if(f.auto&&r[f.k]!==undefined&&(r[f.k]||(r.id&&f.t!=='sel'))&&r[f.k]!==f.auto({...r,client:firstLine(r.applicant)||r.client}))$('#f_'+f.k).dataset.manual=1; /* keep a choice that differs from the rule */
