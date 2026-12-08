@@ -7,6 +7,7 @@ body{font-family:"Public Sans",system-ui,Segoe UI,sans-serif;background:#dad3ea;
 [hidden]{display:none!important}
 button,input,select,textarea{font:inherit;color:inherit}
 .logo{height:28px;display:block;background:#fff}
+.companyLogo{width:auto;max-width:min(180px,100%);height:34px;object-fit:contain}
 #login{min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;padding:16px;background:#0b2a4a}
 .wall{position:fixed;inset:0;width:100%;height:100%}
 .lcard{position:relative;display:flex;width:100%;max-width:620px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0007}
@@ -195,7 +196,7 @@ const today=()=>iso(new Date());
 const fyStart=d=>{d=String(d||'');const y=+d.slice(0,4);return +d.slice(5,7)>=4?y:y-1};
 const fyName=y=>`${y}-${y+1}`;
 const NOWFY=fyStart(today()), YEARS=[0,1,2,3,4,5,6].map(i=>NOWFY-i);
-const LOGO=()=>`<img class="logo" src="${$('#login .logo').src}" alt="Energypac">`;
+const LOGO=()=>`<img class="logo companyLogo" src="${esc(db.co.logo||$('#login .logo').src)}" alt="Company logo" onerror="this.onerror=null;this.src='logo.png'">`;
 
 /* ---------- shared Firestore storage ---------- */
 const KEY='eel-demo-v3';
@@ -217,7 +218,7 @@ const tariffDesc=code=>String(db.hsDesc[tariffCode(code)]||'');
 const validTariff=code=>/^\d{8}$/.test(String(code||''))&&(db.hs||[]).some(x=>tariffCode(x)===String(code));
 const LOGGED=['hs','hsDesc','ticker','rates','users','co','otpUrl'];
 const noSecrets=(k,v)=>['pw','salt','recovery'].includes(k)?undefined:v;
-const snap=()=>Object.fromEntries(LOGGED.map(k=>[k,JSON.stringify(k==='co'?Object.fromEntries(Object.entries(db.co||{}).filter(([field])=>field!=='logo')):db[k]??'',noSecrets)]));
+const snap=()=>Object.fromEntries(LOGGED.map(k=>[k,JSON.stringify(db[k]??'',noSecrets)]));
 let last=snap();
 let firestore=null,cloudReady=false,cloudWrites=0,pendingSnapshot=null,cloudQueue=Promise.resolve(),cloudCache={};
 function cloudStatus(mode,message=''){
@@ -260,6 +261,7 @@ function hydrateCloud(snapshot){
  if(hsCodes.length){hsCodes.sort((a,b)=>a.index-b.index);next.hs=hsCodes.flatMap(x=>x.values.map(tariffCode).filter(c=>/^\d{8}$/.test(c)));}
  if(Object.keys(hsDescriptions).length||hsCodes.length)next.hsDesc=hsDescriptions;
  Object.keys(next.data).forEach(bucket=>next.data[bucket].sort((a,b)=>a.order-b.order).forEach((item,index)=>next.data[bucket][index]=item.value));
+ if(next.co)next.co={...(db.co||{}),...next.co};
  db=Object.assign({},db,next,{data:next.data});
  db.data=db.data||{};
  db.hs=Array.isArray(db.hs)?db.hs.map(x=>typeof x==='object'?(x.code||x.no||''):x).filter(c=>/^\d{8}$/.test(c)):[];
@@ -1148,7 +1150,7 @@ function dataCards(){
 /* ---------- print formats ---------- */
 const ADDR=()=>`${db.co.address}, ${db.co.city}, ${db.co.state} - ${db.co.pin}, ${db.co.country}`;
 const nl=v=>esc(v).replace(/\n/g,'<br>');
-const printLogo=()=>db.co.logo?`<img class="plogo" src="${esc(db.co.logo)}" alt="Company logo">`:'<div class="plogo plogo-placeholder" role="img" aria-label="Company logo placeholder">LOGO</div>';
+const printLogo=()=>`<img class="plogo" src="${esc(db.co.logo||'logo.png')}" alt="Company logo" onerror="this.onerror=null;this.src='logo.png'">`;
 const head=()=>`${printLogo()}<div class="lh"><div class="ln co">${esc(db.co.name)}</div><div class="ln r">${esc(ADDR())}</div><div class="ln r">${esc(`IEC: ${db.co.iec} | GST: ${db.co.gst} | PAN: ${db.co.pan}`)}</div><div class="ln r">${esc([db.co.phone,db.co.email,db.co.email2].filter(Boolean).join(' | '))}</div></div>`;
 const withCompanyLogo=html=>/\bclass=["'][^"']*\bplogo(?:\s|["'])/i.test(html)?html:`<div class="company-logo-only">${printLogo()}<div class="ln export-logo-spacer" aria-hidden="true"></div></div>${html}`;
 const title=t=>`<div class="ln ttl">${esc(t)}</div>`;
@@ -2003,10 +2005,11 @@ function compressCompanyLogo(file){
  });
 }
 function formSettingsCard(){
- $('#companySettingsMount').insertAdjacentHTML('beforebegin',`<div class="card" id="formSettings">${LOGO()}<h2>Form Settings</h2><h3>Create Company Logo</h3><p>Create a simple company logo using the saved company name, initials and a brand colour.</p><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><label style="width:110px">Logo initials<input id="companyLogoInitials" maxlength="4" value="${esc(companyInitials(db.co.name))}"></label><label style="width:140px">Logo colour<input id="companyLogoColor" type="color" value="#1d5fd1"></label><img id="createdCompanyLogoPreview" alt="Created company logo preview" style="max-width:320px;max-height:90px;object-fit:contain" hidden></div><small id="companyLogoMakerStatus" aria-live="polite"></small><div class="btns"><button type="button" class="btn blue" id="createCompanyLogo">Create &amp; Save Logo</button></div><h3>Upload Company Logo</h3><p>PNG or JPG, maximum 2 MB. The saved logo appears on printed and exported forms.</p><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><img id="companyLogoPreview" alt="Company logo preview" style="max-width:180px;max-height:90px;object-fit:contain"${db.co.logo?` src="${esc(db.co.logo)}"`:' hidden'}><span id="companyLogoEmpty"${db.co.logo?' hidden':''}>No company logo uploaded.</span><input type="file" id="companyLogoFile" accept="image/png,image/jpeg" hidden><button type="button" class="btn blue" id="changeCompanyLogo">${db.co.logo?'Change Logo':'Upload Company Logo'}</button><button type="button" class="btn red" id="removeCompanyLogo"${db.co.logo?'':' hidden'}>Remove Logo</button></div></div>`);
+ $('#companySettingsMount').insertAdjacentHTML('beforebegin',`<div class="card" id="formSettings">${LOGO()}<h2>Form Settings</h2><h3>Create Company Logo</h3><p>Create a simple company logo using the saved company name, initials and a brand colour.</p><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><label style="width:110px">Logo initials<input id="companyLogoInitials" maxlength="4" value="${esc(companyInitials(db.co.name))}"></label><label style="width:140px">Logo colour<input id="companyLogoColor" type="color" value="#1d5fd1"></label><img id="createdCompanyLogoPreview" alt="Created company logo preview" style="max-width:320px;max-height:90px;object-fit:contain" hidden></div><small id="companyLogoMakerStatus" aria-live="polite"></small><div class="btns"><button type="button" class="btn blue" id="createCompanyLogo">Create &amp; Save Logo</button></div><h3>Upload Company Logo</h3><p>PNG or JPG, maximum 2 MB. The saved logo appears on active forms and printed/exported documents.</p><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><img id="companyLogoPreview" alt="Company logo preview" style="max-width:180px;max-height:90px;object-fit:contain"${db.co.logo?` src="${esc(db.co.logo)}"`:' hidden'}><span id="companyLogoEmpty"${db.co.logo?' hidden':''}>No company logo uploaded.</span><input type="file" id="companyLogoFile" accept="image/png,image/jpeg" hidden><button type="button" class="btn blue" id="changeCompanyLogo">${db.co.logo?'Change Logo':'Upload Company Logo'}</button><button type="button" class="btn red" id="removeCompanyLogo"${db.co.logo?'':' hidden'}>Remove Logo</button></div></div>`);
  const file=$('#companyLogoFile'),update=()=>{
   const hasLogo=!!db.co.logo,preview=$('#companyLogoPreview');
   if(hasLogo){preview.src=db.co.logo;preview.hidden=false}else{preview.removeAttribute('src');preview.hidden=true}
+  $$('.companyLogo').forEach(image=>image.src=db.co.logo||$('#login .logo').src);
   $('#companyLogoEmpty').hidden=hasLogo;$('#changeCompanyLogo').textContent=hasLogo?'Change Logo':'Upload Company Logo';$('#removeCompanyLogo').hidden=!hasLogo;
  };
  $('#companyLogoInitials').oninput=e=>{e.target.dataset.customized='true';refreshCompanyLogoPreview()};

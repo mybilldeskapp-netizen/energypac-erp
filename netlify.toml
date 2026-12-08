@@ -3,5 +3,5 @@ publish = "."
 
 [[redirects]]
 from = "/"
-to = "/index.html.html"
+to = "/index.html"
 status = 200
