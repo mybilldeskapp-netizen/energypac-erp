@@ -119,7 +119,7 @@ td{border-bottom-color:#c3cad6}.card{border:1px solid #c3cad6}
 .grid>label.half{grid-column:span 2}.grid>label.wide{grid-column:span 3}@media(max-width:520px){.grid>label.half,.grid>label.wide{grid-column:auto}}
 .grid textarea.addr,.grid>label.tall>select{height:100px}
 .grid textarea.compact{height:50px;min-height:50px;resize:vertical}
-.items.terms{white-space:nowrap;max-width:900px}.items.terms td{padding:2px 4px;border:0}.items.terms td.name{width:210px}.items.terms td.details{width:100%}.items.terms input{height:28px;padding:3px 8px;font-size:13px;min-width:130px}.items.terms .btn{height:28px;min-width:30px;padding:0}
+.items.terms{white-space:nowrap;max-width:900px}.items.terms td{padding:2px 4px;border:0}.items.terms td.name{width:210px}.items.terms td.details{width:100%}.items.terms input{height:28px;padding:3px 8px;font-size:13px;min-width:130px}.items.terms textarea{width:100%;height:42px;min-height:42px;resize:vertical;padding:5px 8px;font-size:13px}.items.terms .btn{height:24px;min-width:24px;padding:0 6px;font-size:11px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:12px}.legend i,.ctab i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 .ctab{margin-top:8px;white-space:normal;font-size:12px}.ctab td{vertical-align:top}
 #sheet.a4{width:777px}#sheet.a4 .lh .ln{margin-left:155px}.grid>label.newrow{grid-column-start:1}@media(max-width:900px){.grid>label.newrow{grid-column-start:auto}}
@@ -386,7 +386,7 @@ const TERMS=['Production Time: Within 60 days from the date of L/C','Mode of Shi
 const PI={cols:['no','date','client','inc','currency','total','costing'],
  f:F(['no|Proforma Invoice No. (e.g. 30 R)*','date|Date|date','lc|LC & Date','exporter|Exporter / Manufacturer|ro',S('client','Client Name*',clients,{tall:1}),'consignee|Consignee|addr','applicant|Applicant / Notify / Importer|addr',S('costing','Costing Ref No.',names('Costing','no')),'precarriage|Pre-carriage by','receipt|Place of Receipt by Pre-carriage',S('origin','Country of Origin',COUNTRY),'dest|Final Destination','loadport|Port of Loading','discharge|Port of Discharge','delivery|Terms of Delivery','payterm|Terms of Payment',S('currency','Currency',CUR),'rate|Rate to INR|num','freight|Total Freight Amount (FC) - print only|num',{k:'bankdet',l:'Advising Bank Details',t:'area',half:1},{k:'remarks',l:'Reference / Remarks',t:'area',half:1}]),
  items:[PROD(),...F(['itc|ITC HS Code (India)','hs|HS Code No. (Sales Country)','qty|Qty|num']),UNITF(),...F(['price|Unit Price|num','total|Total|ro'])],
- items2:F(['term|Term']),items2Title:'Terms & Conditions',items2Add:'+ Add Term',
+ items2:[{k:'term',l:'Term',t:'area'}],items2Title:'Terms & Conditions',items2Add:'+ Add Term',
  def:{currency:'USD',exporter:'ENERGYPAC ENGINEERING LTD',consignee:'CONSIGNED TO THE ORDER OF L/C ISSUING BANK',precarriage:'By Road',receipt:'Any Place of India',origin:'India',dest:'DHAKA/BANGLADESH',loadport:'Any Place/Any Port of India',discharge:'BENAPOLE LAND PORT, BANGLADESH',delivery:'CPT BENAPOLE BY ROAD, BANGLADESH',payterm:'By 100% irrevocable L/C at sight',items2:TERMS},
  pick:{currency:fillRate,client:r=>!r.applicant||live('Client').some(c=>partyText(c.name)===r.applicant)?{applicant:partyText(r.client)}:{},costing:r=>{const c=find('Costing','no',r.costing);return c?fromCosting(c):{}}},
  calc:r=>{for(const i of r.items||[])i.total=r2(num(i.qty)*num(i.price));r.total=lineTotal(r.items);r.totalInr=r2(r.total*num(r.rate));r.inc=String(r.delivery||'').split(' ')[0]},
@@ -670,7 +670,7 @@ function filterProductChoices(input){
  [...select.options].forEach(option=>{option.hidden=!!query&&!option.selected&&!option.textContent.toLowerCase().includes(query)});
 }
 function nextNo(name){const p=FORMS[name].num,n=all(name).reduce((m,x)=>Math.max(m,+(String(x.no).match(/(\d+)$/)||[0,0])[1]),0);return `${p}-${String(n+1).padStart(4,'0')}`}
-const TABLES=def=>[def.items&&{k:'items',p:'i',cols:def.items,title:def.itemsTitle||'Items',add:def.itemsAdd||'+ Add Item'},def.items3&&{k:'items3',p:'t',cols:def.items3,title:def.items3Title,add:def.items3Add,terms:1},def.items2&&{k:'items2',p:'j',cols:def.items2,title:def.items2Title,add:def.items2Add||'+ Add Item'}].filter(Boolean);
+const TABLES=def=>[def.items&&{k:'items',p:'i',cols:def.items,title:def.itemsTitle||'Items',add:def.itemsAdd||'+ Add Item'},def.items3&&{k:'items3',p:'t',cols:def.items3,title:def.items3Title,add:def.items3Add,terms:1},def.items2&&{k:'items2',p:'j',cols:def.items2,title:def.items2Title,add:def.items2Add||'+ Add Item',terms:!!def.items2[0]&&def.items2[0].k==='term'}].filter(Boolean);
 const consonantCode=value=>{
  const letters=String(value||'').toUpperCase().replace(/[^A-Z]/g,''),result=letters.replace(/[AEIOU]/g,'').replace(/(.)\1+/g,'$1');
  let code=result;
