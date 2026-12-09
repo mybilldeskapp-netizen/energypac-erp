@@ -12,7 +12,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wall{position:fixed;inset:0;width:100%;height:100%}
 .lcard{position:relative;display:flex;width:100%;max-width:620px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0007}
 .lleft{flex:0 0 40%;position:relative;overflow:hidden;background:linear-gradient(160deg,#0872c9,#0a5fb8 55%,#08479a);color:#fff;border-radius:14px;padding:24px 18px 12px;display:flex;flex-direction:column}
-.lleft>*{position:relative}.lleft>.deco{position:absolute;left:0;bottom:0;width:100%;opacity:.13}.brandMark{width:min(170px,80%);height:34px;align-self:center;object-fit:contain;margin-bottom:12px;filter:grayscale(1) invert(1);mix-blend-mode:screen}
+.lleft>*{position:relative}.lleft>.deco{position:absolute;left:0;bottom:0;width:100%;opacity:.13}.brandMark{width:min(170px,80%);height:34px;align-self:center;object-fit:contain;margin-bottom:12px;background:#fff;border-radius:4px;padding:2px}
 .lleft h2{font-size:18px}.lleft .s{color:#9fd8ff;font-size:13px;margin-top:3px}.lleft h3{font-size:16px;font-weight:700;margin:20px 0 2px}
 .feat{display:flex;gap:14px;align-items:center;margin-top:12px;font-weight:700;font-size:13px;line-height:1.35;max-width:240px}.feat svg{flex:0 0 28px;width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2}
 .trust{margin-top:auto;padding-top:12px;color:#9fd8ff;font-size:9.5px}
@@ -85,7 +85,7 @@ tr.del td{text-decoration:line-through;color:#999}
 .kpis .card,.two .card,.dash .card{margin:0}.dash{display:grid;gap:10px}.kpis b{font-size:21px;display:block}
 .dash svg{width:100%;height:170px}#map{min-height:190px}
 @media(max-width:800px){.kpis,.two{grid-template-columns:1fr 1fr}}@media(max-width:560px){.two{grid-template-columns:1fr}header #co{display:none}}
-#dk{background:#d9d2ea;border-radius:14px;padding:12px;color:#e8eefc;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#dk{background:#2b2d31;border-radius:14px;padding:12px;color:#e8eefc;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .dc{background:#101935;border:1px solid #1c2a52;border-radius:12px;padding:12px;min-width:0;color:#e8eefc}.dc>small{display:block;color:#aab6d6}.dc>b{display:block;font-size:22px;color:#fff;margin:8px 0}.dc svg{width:100%;max-height:220px}.dc p{margin-top:8px;font-size:13px}
 .dtop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.tick{color:#facc15;font-size:13px}
 .material-price-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.material-price-head h2{margin:0 0 12px}.material-price-head small{color:#667;font-size:12px}
@@ -173,7 +173,7 @@ table.pt{white-space:normal;font-size:inherit;margin:0 0 8px;width:100%}.pt th,.
 <g fill="#fff" opacity=".85" font-family="system-ui,sans-serif" font-weight="700" font-size="26" letter-spacing="6" text-anchor="middle"><text x="720" y="788">MERCHANT TRADE • IMPORT • EXPORT</text></g>
 </svg>
 <div class="lcard">
-<div class="lleft"><svg class="deco" viewBox="0 0 400 200" aria-hidden="true"><path d="M10 200V130h24v70M48 200V150h24v50M86 200V100h24v100M124 200V60h24v140M162 200V110h24v90" fill="#fff"/><path d="M0 140L50 100 90 120 160 40 230 70 300 10" stroke="#fff" fill="none" stroke-width="3"/></svg><img class="brandMark logo" src="logo.png" alt="Energypac logo"><h2>Energypac Engineering Limited</h2><div class="s">Trading Software • My Bill Desk</div><h3>Powering Smart Trading &amp; Billing</h3>
+<div class="lleft"><svg class="deco" viewBox="0 0 400 200" aria-hidden="true"><path d="M10 200V130h24v70M48 200V150h24v50M86 200V100h24v100M124 200V60h24v140M162 200V110h24v90" fill="#fff"/><path d="M0 140L50 100 90 120 160 40 230 70 300 10" stroke="#fff" fill="none" stroke-width="3"/></svg><img id="loginLogo" class="brandMark logo companyLogo" src="logo.png" alt="Company logo" onerror="this.onerror=null;this.src='logo.png'"><h2>Energypac Engineering Limited</h2><div class="s">Trading Software • My Bill Desk</div><h3>Powering Smart Trading &amp; Billing</h3>
 <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z"/><path d="M8 12l3 3 5-6"/></svg>Secure &amp; Reliable ERP Platform</div>
 <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-6M10 21v-9M16 21v-7M21 21V9M3 11l6-5 4 3 7-6M15 3h5v5"/></svg>Real-time Billing &amp; Inventory Management</div>
 <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21v-7h4v7M10 21V9h4v12M17 21V4h4v17"/></svg>Data-driven Insights &amp; Analytics Dashboard</div>
@@ -210,7 +210,8 @@ const today=()=>iso(new Date());
 const fyStart=d=>{d=String(d||'');const y=+d.slice(0,4);return +d.slice(5,7)>=4?y:y-1};
 const fyName=y=>`${y}-${y+1}`;
 const NOWFY=fyStart(today()), YEARS=[0,1,2,3,4,5,6].map(i=>NOWFY-i);
-const LOGO=()=>`<img class="logo companyLogo" src="${esc(db.co.logo||$('#login .logo').src)}" alt="Company logo" onerror="this.onerror=null;this.src='logo.png'">`;
+const LOGO=()=>`<img class="logo companyLogo" src="${esc(db.co.logo||'logo.png')}" alt="Company logo" onerror="this.onerror=null;this.src='logo.png'">`;
+const syncLoginLogo=()=>{$('#loginLogo').src=db.co.logo||'logo.png'};
 
 /* ---------- shared Firestore storage ---------- */
 const KEY='eel-demo-v3';
@@ -282,6 +283,7 @@ function hydrateCloud(snapshot){
  db.hsDesc=db.hsDesc&&typeof db.hsDesc==='object'?db.hsDesc:{};
  last=snap();
  if(user&&db.users)user=db.users.find(u=>u.id===user.id)||user;
+ syncLoginLogo();
 }
 function acceptCloudSnapshot(snapshot){
  if(cloudWrites){pendingSnapshot=snapshot;return}
@@ -335,6 +337,7 @@ async function startCloud(){
   cloudCache=cloudDocuments();
   try{localStorage.removeItem(KEY)}catch(_){}
  }
+ syncLoginLogo();
  ref.onSnapshot(acceptCloudSnapshot,error=>{cloudStatus('error',error.message||error.code);$('#lmsg').textContent='Firestore error: '+(error.message||error.code)});
 }
 const persist=()=>{
@@ -2034,7 +2037,7 @@ function formSettingsCard(){
  const file=$('#companyLogoFile'),update=()=>{
   const hasLogo=!!db.co.logo,preview=$('#companyLogoPreview');
   if(hasLogo){preview.src=db.co.logo;preview.hidden=false}else{preview.removeAttribute('src');preview.hidden=true}
-  $$('.companyLogo').forEach(image=>image.src=db.co.logo||$('#login .logo').src);
+  $$('.companyLogo').forEach(image=>image.src=db.co.logo||'logo.png');
   $('#companyLogoEmpty').hidden=hasLogo;$('#changeCompanyLogo').textContent=hasLogo?'Change Logo':'Upload Company Logo';$('#removeCompanyLogo').hidden=!hasLogo;
  };
  $('#companyLogoInitials').oninput=e=>{e.target.dataset.customized='true';refreshCompanyLogoPreview()};
