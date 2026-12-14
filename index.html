@@ -45,7 +45,7 @@ nav .locked{opacity:.45}
 header{background:#fff;padding:4px 14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;position:sticky;top:0;z-index:4}
 header select{width:auto;height:26px;padding:3px 8px}
 header .btn{height:28px;min-height:28px;padding:0 12px}
-#who{margin-left:auto}
+header .account-actions{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap}
 #metal-rates,#rates{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#667}
 #metal-rates label{white-space:nowrap}#metal-rates input{display:inline;margin:0 3px;width:68px;height:20px;padding:1px 4px}
 #metal-rates small,#rates small{font-size:10px;color:#667}
@@ -81,6 +81,7 @@ tr.del td{text-decoration:line-through;color:#999}
 #ai{border:1px solid #b9d3f5;background:#f1f7ff;border-radius:8px;padding:9px 12px;margin-bottom:12px}
 #ai.err{border-color:#e6a1a1;background:#fff1f1}#ai.warn{border-color:#e8c56b;background:#fff8e6}#ai.ok{border-color:#8fcda9;background:#eefaf2}#ai ul{margin:4px 0 0 18px}
 .bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.bar input[type=search]{width:290px;max-width:100%}
+.card.list .bar{justify-content:flex-start}.card.list #toggleRecycleBin{margin-left:auto}
 .total{background:#dad3ea;border-radius:8px;padding:11px 14px;margin-top:12px}.sum{margin-top:12px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kpis .card,.two .card,.dash .card{margin:0}.dash{display:grid;gap:10px}.kpis b{font-size:21px;display:block}
@@ -224,7 +225,7 @@ table.pt{white-space:normal;font-size:inherit;margin:0 0 8px;width:100%}.pt th,.
 <div id="shell" hidden>
 <div id="rail"></div><nav id="nav"></nav>
 <div id="app">
-<header><button class="btn" style="min-width:40px;background:#fff;color:#222;border:1px solid #dde1e7" id="menuBtn" aria-label="Menu">☰</button><b id="co" style="font-size:16px">Energypac Engineering Ltd.</b><select id="fy" aria-label="Financial year"></select><span id="metal-rates"></span><span id="rates"></span><span id="who"></span><span id="cloudHeader" class="cloud-status">Connecting to Firestore...</span><button class="btn" style="background:#fff;color:#222;border:1px solid #dde1e7" id="out">Sign out</button></header>
+<header><button class="btn" style="min-width:40px;background:#fff;color:#222;border:1px solid #dde1e7" id="menuBtn" aria-label="Menu">☰</button><b id="co" style="font-size:16px">Energypac Engineering Ltd.</b><select id="fy" aria-label="Financial year"></select><span id="metal-rates"></span><span id="rates"></span><span class="account-actions"><span id="who"></span><span id="cloudHeader" class="cloud-status">Connecting to Firestore...</span><button class="btn" style="background:#fff;color:#222;border:1px solid #dde1e7" id="out">Sign out</button></span></header>
 <div id="crumb"><span id="cname"></span><span id="clock"></span></div>
 <main id="main"></main>
 </div></div>
@@ -1115,7 +1116,7 @@ function formPage(){
  ${def.afterItems?.length?'<div class="grid" id="afterItems"></div>':''}
  ${def.foot?'<div class="sum" id="foot"></div>':''}
  <div class="btns"><button class="btn green" id="save">💾 Save</button><button class="btn" id="new">➕ New</button><button class="btn" id="print">🖨️ Print</button><button class="btn" id="rev">🤖 AI Review</button>${def.noClose?'':'<button class="btn grey" id="close">✖ Close</button>'}${(def.extra||[]).map(([l,c],n)=>`<button class="btn ${c}" data-extra="${n}">${l}</button>`).join('')}</div></div>
- <div class="card list"><h2>Details List</h2><div class="bar"><input type="search" id="q" placeholder="🔍 Search..."><button type="button" class="btn green" id="newForm">+ New Form</button><button type="button" class="btn grey" id="toggleRecycleBin">Recycle Bin</button></div><div class="scroll"><table id="list"></table></div></div>`;
+ <div class="card list"><h2>Details List</h2><div class="bar"><button type="button" class="btn green" id="newForm">+ New Form</button><input type="search" id="q" placeholder="🔍 Search..."><button type="button" class="btn grey" id="toggleRecycleBin">Recycle Bin</button></div><div class="scroll"><table id="list"></table></div></div>`;
  TABLES(def).forEach(t=>$('#t_'+t.k).parentElement.insertAdjacentHTML('afterend','<small>Subform row changes are saved when you click the main Save button.</small>'));
  showDeletedRows=false;showRecycleBin=false;say('','Ready. I will check this form before saving.');
  fill(blank(page));drawList();
