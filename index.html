@@ -46,14 +46,20 @@ header{background:#fff;padding:4px 14px;display:flex;flex-wrap:wrap;gap:4px 10px
 header select{width:auto;height:26px;padding:3px 8px}
 header .btn{height:28px;min-height:28px;padding:0 12px}
 header .account-actions{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap}
-#metal-rates,#rates{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#667}
+#top-rates{display:flex;align-items:center;flex:0 1 520px;width:520px;height:20px;max-width:42vw;overflow:hidden;white-space:nowrap;background:#fff4bf;border:1px solid #eadb88;border-radius:6px;padding:0 6px;color:#665;font-size:10px}
+#top-rates-content{display:flex;width:max-content;will-change:transform;animation:top-rates-marquee 28s linear infinite}
+#top-rates-track,#top-rates-copy,.top-rates-track-clone{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#top-rates:hover #top-rates-content,#top-rates:focus-within #top-rates-content{animation-play-state:paused}
+@keyframes top-rates-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#metal-rates,#rates{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;font-size:10px;color:#665}
 #metal-rates label{white-space:nowrap}#metal-rates input{display:inline;margin:0 3px;width:68px;height:20px;padding:1px 4px}
 #metal-rates small,#rates small{font-size:10px;color:#667}
 #metal-refresh{border:0;border-radius:4px;padding:1px 5px;background:#eef0f4;color:#344;cursor:pointer;font-size:10px;white-space:nowrap;height:20px}
 #metal-rates .price-flash{animation:metal-price-flash .8s ease-out}
 @keyframes metal-price-flash{0%{background:#d9f7df}100%{background:transparent}}
-@media(max-width:640px){#metal-rates{max-width:100%;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}}
-#rates input{width:78px;height:20px;margin-left:3px;padding:1px 4px}
+@media(max-width:640px){#metal-rates{max-width:100%;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}#top-rates{width:100%;max-width:none;flex-basis:100%}}
+#rates input{width:62px;height:18px;margin-left:2px;padding:1px 3px;font-size:10px}
+#top-rates input{background:#fffdf0;border-color:#dccb75;height:20px;font-size:10px}
 #crumb{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 16px 0;color:#566;font-size:13px}
 main{padding:10px 16px 30px}
 .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
@@ -235,7 +241,7 @@ table.pt{white-space:normal;font-size:inherit;margin:0 0 8px;width:100%}.pt th,.
 <div id="shell" hidden>
 <div id="rail"></div><nav id="nav"></nav>
 <div id="app">
-<header><button class="btn" style="min-width:40px;background:#fff;color:#222;border:1px solid #dde1e7" id="menuBtn" aria-label="Menu">☰</button><b id="co" style="font-size:16px">Energypac Engineering Ltd.</b><select id="fy" aria-label="Financial year"></select><span id="metal-rates"></span><span id="rates"></span><span class="account-actions"><span id="who"></span><span id="cloudHeader" class="cloud-status">Connecting to Firestore...</span><button class="btn" style="background:#fff;color:#222;border:1px solid #dde1e7" id="out">Sign out</button></span></header>
+<header><button class="btn" style="min-width:40px;background:#fff;color:#222;border:1px solid #dde1e7" id="menuBtn" aria-label="Menu">☰</button><b id="co" style="font-size:16px">Energypac Engineering Ltd.</b><select id="fy" aria-label="Financial year"></select><span id="top-rates"><span id="top-rates-content"><span id="top-rates-track"><span id="metal-rates"></span><span id="rates"></span></span><span id="top-rates-copy" aria-hidden="true"></span></span></span><span class="account-actions"><span id="who"></span><span id="cloudHeader" class="cloud-status">Connecting to Firestore...</span><button class="btn" style="background:#fff;color:#222;border:1px solid #dde1e7" id="out">Sign out</button></span></header>
 <div id="crumb"><span id="cname"></span><span id="clock"></span></div>
 <main id="main"></main>
 </div></div>
@@ -267,7 +273,7 @@ const FIREBASE_CONFIG={
  measurementId:"G-W2JEJFT3FR"
 };
 const SHARED_COLLECTION='eel_shared_data';
-let db={data:{},hs:['39073010','39073090','39095000','73181500','83021010','85359090','85369010','85369090','85444999','85469010','85469090'],rates:{BDT:0.72,EUR:102,GBP:116,INR:1,USD:93},ticker:'',co:{name:'ENERGYPAC ENGINEERING LIMITED',address:'PLOT NO. 22, KB BLOCK, 4TH FLOOR, SECTOR-III, SALT LAKE',city:'KOLKATA',state:'WEST BENGAL',stateCode:'19',country:'INDIA',pin:'700098',iec:'0205015794',gst:'19AABCE4975G1ZE',pan:'AABCE4975G',lut:'AD190426013339Z',lutDate:'2026-04-20',fcrn:'F06234',phone:'033 3544 7199',email:'energypackolkata@gmail.com',email2:'eel@energypacindia.in',bank:'',acno:'',ifsc:'',logo:''},users:[{id:'admin',name:'Admin',role:'Admin',menus:[],view:false,active:true}]};
+let db={data:{},hs:['39073010','39073090','39095000','73181500','83021010','85359090','85369010','85369090','85444999','85469010','85469090'],rates:{BDT:0.74079781,EUR:99.740674,GBP:119.46004,INR:1,USD:92.549745},ticker:'',co:{name:'ENERGYPAC ENGINEERING LIMITED',address:'PLOT NO. 22, KB BLOCK, 4TH FLOOR, SECTOR-III, SALT LAKE',city:'KOLKATA',state:'WEST BENGAL',stateCode:'19',country:'INDIA',pin:'700098',iec:'0205015794',gst:'19AABCE4975G1ZE',pan:'AABCE4975G',lut:'AD190426013339Z',lutDate:'2026-04-20',fcrn:'F06234',phone:'033 3544 7199',email:'energypackolkata@gmail.com',email2:'eel@energypacindia.in',bank:'',acno:'',ifsc:'',logo:''},users:[{id:'admin',name:'Admin',role:'Admin',menus:[],view:false,active:true}]};
 db.hs=Array.isArray(db.hs)?db.hs.map(x=>typeof x==='object'?(x.code||x.no||''):x).filter(c=>/^\d{8}$/.test(c)):[];
 db.hsDesc=db.hsDesc&&typeof db.hsDesc==='object'?db.hsDesc:{};
 const tariffCode=x=>typeof x==='object'?String(x.code||x.no||''):String(x||'').replace(/\D/g,'');
@@ -726,7 +732,7 @@ const transactionStatus=x=>{
 };
 function control(f,id,v,row){
  const a=`id="${id}" data-k="${f.k}"`;
- const tone=fieldToneClass(f.k,v),className=[f.wide?'wide':'',tone].filter(Boolean).join(' '),classAttr=className?` class="${className}"`:'';
+ const tone=row?fieldToneClass(f.k,v):'',className=[f.wide?'wide':'',tone].filter(Boolean).join(' '),classAttr=className?` class="${className}"`:'';
  if(f.t==='product-select'){
   const choices=live('Product'),selected=row&&row.code?choices.find(product=>product.code===row.code):choices.find(product=>product.name===v);
   const selectedValue=selected?String(selected.code||`legacy:${selected.name}`):v?`legacy:${v}`:'';
@@ -1955,7 +1961,7 @@ const METAL_PRICE_FIELDS=[
  ['gold','Gold (INR / 10gm)'],
  ['silver','Silver (INR / Kg)']
 ];
-let materialPrices={gold:'',silver:''};
+let materialPrices={gold:'109796',silver:'127349'};
 let materialPriceEdited=new Set(),materialPriceUpdated='Loading... · Next update in 6 min',materialPriceTimer=null,materialPriceRequestPending=false,materialPriceLoaded=false,materialMobileScrollTimer=null;
 function usdInrRate(){
  const usdInput=$('[data-h="USD"], [data-rate="USD"]'),rate=Number.parseFloat(usdInput?usdInput.value:db.rates.USD);
@@ -1969,6 +1975,17 @@ function drawMaterialPrices(){
  $('#metal-refresh').onclick=refreshMetalPrices;
  startMobileMetalScroll();
  syncMaterialPrices();
+ syncTopRatesCopy();
+}
+function syncTopRatesCopy(){
+ const track=$('#top-rates-track'),copy=$('#top-rates-copy');
+ if(!track||!copy)return;
+ const clone=track.cloneNode(true);
+ clone.removeAttribute('id');
+ clone.className='top-rates-track-clone';
+ clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+ copy.replaceChildren(clone);
+ copy.inert=true;
 }
 function syncMaterialPrices(){
  $$('[data-material-price]').forEach(input=>{const key=input.dataset.materialPrice;if(!materialPriceEdited.has(key))input.value=materialPrices[key];input.placeholder=materialPrices[key]?'':!materialPriceLoaded?'Loading...':'Rate unavailable'});
@@ -2304,6 +2321,7 @@ function drawRates(){
  $$('[data-h]').forEach(i=>i.onchange=()=>setRate(i.dataset.h,i.value));
  $('#rateRefresh').onclick=()=>refreshLiveRates(true);
  updateRateStatus();
+ syncTopRatesCopy();
 }
 async function refreshLiveRates(force=false){
  if(rateFetchPending||!user||$('#shell').hidden)return;
