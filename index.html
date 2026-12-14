@@ -152,6 +152,28 @@ label{position:relative}.sug{position:absolute;left:0;right:0;top:100%;z-index:6
 .plogo{position:absolute;height:34px;margin-top:4px}.plogo-placeholder{width:72px;height:34px;display:flex;align-items:center;justify-content:center;border:1px dashed #7b8491;color:#667;font-size:10px;font-weight:700}.company-logo-only{height:40px;position:relative}.company-logo-only .plogo{left:0;top:0;margin:0}.company-logo-only .export-logo-spacer{height:1px;line-height:1px;margin:0;overflow:hidden}.lh{border-bottom:2px solid #1d5fd1;padding-bottom:8px;margin-bottom:10px}.lh .ln{text-align:right;margin:0 0 0 190px}.ln{margin:6px 0}.ln.r{text-align:right}.ln.b{font-weight:700}.ln.u{text-decoration:underline}.co{font-size:1.4em;font-weight:700}.ttl{text-align:center;font-size:1.5em;font-weight:700;letter-spacing:.5px;margin:10px 0}.serif{font-family:"Times New Roman",Tinos,serif;font-size:13px}.serif .co{color:#1b3f7a}
 table.pt{white-space:normal;font-size:inherit;margin:0 0 8px;width:100%}.pt th,.pt td{border:1px solid #444;padding:4px 5px;vertical-align:top;color:#000;overflow-wrap:break-word}.pt th{background:#e8edf8;text-align:center;font-weight:700}.land .pt th,.land .pt td{padding:3px 2px}.pt td.n{text-align:right}.pt td.c{text-align:center}.pt td.b{font-weight:700}.pt td.lb{color:#333;width:18%}.pt.nob td{border:0;padding:2px 5px}.brk{break-before:page;border-top:2px dashed #999;margin:24px 0}
 @media print{body.previewing{background:#fff}body.previewing>:not(#pv){display:none!important}#pv{position:static;background:#fff;padding:0;overflow:visible}.pvbar,.sug{display:none!important}.pvwrap{overflow:visible}#sheet,#sheet.land{width:100%;padding:0;margin:0}.brk{border:0;margin:0}.pt th{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}}
+#all-details.ad-page{color:#fff;background:#0a0f2b;border-radius:16px;padding:12px;min-height:560px}
+#all-details .ad-nav{display:flex;gap:10px;padding:14px;flex-wrap:wrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px}
+#all-details .ad-nav button{padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-weight:600}
+#all-details .ad-nav button.active{background:#fff;color:#000}
+#all-details .ad-wrap{max-width:1100px;margin:auto;padding:0 14px 30px}
+#all-details .ad-card{padding:18px;margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px}
+#all-details h2{margin:0 0 12px}
+#all-details label{font-size:13px;color:#dbe5ff;display:block;margin:12px 0 5px}
+#all-details input,#all-details select{width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;outline:none}
+#all-details .ad-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#all-details .ad-btn{padding:11px 18px;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+#all-details .ad-btn-green{background:#22c55e;color:#000}#all-details .ad-btn-blue{background:#3b82f6;color:#fff}#all-details .ad-btn-ghost{background:rgba(255,255,255,.15);color:#fff}
+#all-details table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;white-space:normal}
+#all-details th,#all-details td{padding:10px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left;color:#fff}
+#all-details .ad-hidden{display:none!important}
+#all-details .ad-green{color:#22ff88;font-weight:700}#all-details .ad-yellow{color:#ffe600;font-weight:700}
+#all-details .ad-export{color:#00e5ff;font-weight:700}#all-details .ad-import{color:#ff9f43;font-weight:700}
+#all-details .ad-domestic{color:#a3e635;font-weight:700}#all-details .ad-merchant{color:#e879f9;font-weight:700}
+#all-details .ad-badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+#all-details .ad-badge-pending{background:rgba(255,230,0,.2);color:#ffe600;border:1px solid #ffe600}
+#all-details .ad-badge-closed{background:rgba(34,255,136,.2);color:#22ff88;border:1px solid #22ff88}
+@media(max-width:650px){#all-details .ad-row{grid-template-columns:1fr}}
 </style></head><body>
 <section id="login">
 <svg class="wall" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -359,6 +381,12 @@ const rate=c=>num(db.rates[c])||1;
 const LIVE_CURRENCIES=['USD','GBP','BDT','EUR'];
 const rateInputValue=c=>{const value=c==='INR'?1:num(db.rates[c]);return value?String(Number(value.toPrecision(8))):''};
 let user=db.users[0], page='Dashboard', editing=null;
+let allDetailsData=[
+ {party:'Client',trade:'Export',purchase:'Purchase',complete:false,lc:false,amount:''},
+ {party:'Vendor',trade:'Import',purchase:'Sales',complete:true,lc:true,amount:''},
+ {party:'Client',trade:'Domestic',purchase:'Purchase',complete:false,lc:true,amount:''},
+ {party:'Vendor',trade:'Merchant Trade',purchase:'Sales',complete:true,lc:false,amount:''}
+],allDetailsHistory=[];
 let rateStatus='Live rates: waiting for the first update.',rateRefreshTimer=null,rateFetchPending=false,manualRateRevision=0,lastRateFetchAt=0;
 const busy=()=>editing!==null||!!document.querySelector('dialog[open]')||!!$('#main input:focus, #main select:focus, #main textarea:focus');
 
@@ -370,7 +398,7 @@ const MENU=[['📊','Dashboard',[]],
 ['🚚','Logistics',[['📝','Data Entry (Logistics)'],['🚛','Transporter Billing & Payment'],['🛃','C&F Billing & Payment']]],
 ['🏬','Inventory',[['📥','Stock In (GRN)'],['📤','Stock Out (Issue)'],['🔧','Stock Adjustment'],['🏬','Warehouse Stock'],['📒','Stock Ledger']]],
 ['👥','HR',[['🗓️','Daily Attendance'],['🪪','Staff Master'],['💰','Salary / Payroll'],['📈','Profit & Loss Report']]],
-['📈','Reports',[['📆','Financial Year Summary'],['👥','Client & Vendor Report'],['🧾','Purchase Order Details'],['📄','Proforma Invoice Details'],['💸','Vendor Payment Report'],['🏦','LC Details Report'],['💰','Sales Invoice Details'],['💰','Client Payment Details'],['🧮','Costing vs Actual'],['📋','Export / Import Register'],['📦','Purchase & Sales Quantity Balance Report']]],
+['📈','Reports',[['📆','Financial Year Summary'],['👥','Client & Vendor Report'],['📑','All Details'],['🧾','Purchase Order Details'],['📄','Proforma Invoice Details'],['💸','Vendor Payment Report'],['🏦','LC Details Report'],['💰','Sales Invoice Details'],['💰','Client Payment Details'],['🧮','Costing vs Actual'],['📋','Export / Import Register'],['📦','Purchase & Sales Quantity Balance Report']]],
 ['⚙️','Setting',[['⚙️','Settings']]]];
 const can=m=>user.role==='Admin'||m==='Dashboard'||(m!=='Setting'&&user.menus.includes(m));
 
@@ -1736,8 +1764,102 @@ function purchaseSalesBalanceReport(){
  $('#qtySaleType').onchange=e=>{flt.qtySaleType=e.target.value;purchaseSalesBalanceReport()};
  $('#qtyClientType').onchange=e=>{flt.qtyClientType=e.target.value;purchaseSalesBalanceReport()};
 }
+function allDetailsPartyColor(value){return value==='Client'?'<span class="ad-green">Client</span>':'<span class="ad-yellow">Vendor</span>'}
+function allDetailsTradeColor(value){
+ if(value==='Export')return '<span class="ad-export">Export</span>';
+ if(value==='Import')return '<span class="ad-import">Import</span>';
+ if(value==='Domestic')return '<span class="ad-domestic">Domestic</span>';
+ return '<span class="ad-merchant">Merchant Trade</span>';
+}
+function allDetailsPurchaseColor(value){return value==='Purchase'?'<span class="ad-green">Purchase</span>':'<span class="ad-yellow">Sales</span>'}
+function allDetailsBadge(closed){return closed?'<span class="ad-badge ad-badge-closed">Closed</span>':'<span class="ad-badge ad-badge-pending">Pending</span>'}
+function allDetailsRender(){
+ const list=$('#ad-list-body'),report=$('#ad-report-body');
+ if(!list||!report)return;
+ list.innerHTML=allDetailsData.map(d=>`<tr><td>${allDetailsPartyColor(d.party)}</td><td>${allDetailsTradeColor(d.trade)}</td><td>${allDetailsPurchaseColor(d.purchase)}</td><td>${allDetailsBadge(d.complete)}</td><td>${allDetailsBadge(d.lc)}</td></tr>`).join('');
+ report.innerHTML=allDetailsData.map(d=>`<div style="padding:10px;border-bottom:1px solid rgba(255,255,255,.1)">Party: ${allDetailsPartyColor(d.party)} | Trade: ${allDetailsTradeColor(d.trade)} | Type: ${allDetailsPurchaseColor(d.purchase)} | Status: ${allDetailsBadge(d.complete)} | LC: ${allDetailsBadge(d.lc)}</div>`).join('');
+}
+function allDetailsUpdateHistory(){
+ const history=$('#ad-history-list'),last=$('#ad-history-last-edit');
+ if(!history||!last)return;
+ history.innerHTML=allDetailsHistory.map(item=>`<div>Last Edit: ${esc(item.time)} - ${esc(item.note)}${item.party?` - ${esc(item.party)}`:''}</div>`).join('');
+ const latest=allDetailsHistory[0];
+ last.value=latest?`${latest.time} - ${latest.note}${latest.party?` - ${latest.party}`:''}`:'';
+}
+function allDetailsShowView(menu,button){
+ const title=$('#ad-list-title');
+ if(button){$$('#all-details .ad-nav button').forEach(b=>b.classList.remove('active'));button.classList.add('active')}
+ if(title)title.textContent=menu==='dashboard'?'All Details List':`${menu.toUpperCase()} - Details List`;
+ ['ad-list','ad-form','ad-report','ad-history'].forEach(id=>$(`#${id}`).classList.add('ad-hidden'));
+ if(menu==='report')$('#ad-report').classList.remove('ad-hidden');
+ else if(menu==='history')$('#ad-history').classList.remove('ad-hidden');
+ else $('#ad-list').classList.remove('ad-hidden');
+}
+function allDetailsOpenForm(){
+ ['ad-list','ad-report','ad-history'].forEach(id=>$(`#${id}`).classList.add('ad-hidden'));
+ $('#ad-form').classList.remove('ad-hidden');
+ allDetailsPreview();
+}
+function allDetailsBackToList(){
+ ['ad-form','ad-report','ad-history'].forEach(id=>$(`#${id}`).classList.add('ad-hidden'));
+ $('#ad-list').classList.remove('ad-hidden');
+}
+function allDetailsShowReport(){
+ $('#ad-list').classList.add('ad-hidden');
+ $('#ad-report').classList.remove('ad-hidden');
+}
+function allDetailsPreview(){
+ const party=$('#ad-party').value,trade=$('#ad-trade').value,purchase=$('#ad-purchase').value;
+ const complete=$('#ad-complete').value==='yes',lc=$('#ad-lc').value==='yes';
+ $('#ad-preview').innerHTML=`Preview: ${allDetailsPartyColor(party)} | ${allDetailsTradeColor(trade)} | ${allDetailsPurchaseColor(purchase)} | Status: ${allDetailsBadge(complete)} | LC: ${allDetailsBadge(lc)}`;
+}
+function allDetailsSave(){
+ const entry={party:$('#ad-party').value,trade:$('#ad-trade').value,purchase:$('#ad-purchase').value,complete:$('#ad-complete').value==='yes',lc:$('#ad-lc').value==='yes',amount:$('#ad-amount').value};
+ allDetailsData.push(entry);
+ allDetailsHistory.unshift({time:new Date().toLocaleString(),note:'New Entry Added',party:entry.party});
+ allDetailsRender();allDetailsUpdateHistory();allDetailsBackToList();alert('Saved Successfully!');
+}
+function allDetailsSaveHistory(){
+ const by=$('#ad-history-by').value,date=$('#ad-history-date').value,note=$('#ad-history-note').value;
+ allDetailsHistory.unshift({time:date?new Date(date).toLocaleString():new Date().toLocaleString(),note:note||'History Saved',party:by});
+ allDetailsUpdateHistory();alert('History Saved');
+}
+function allDetailsPage(){
+ $('#main').innerHTML=`<section id="all-details" class="ad-page">
+ <nav class="ad-nav">
+ <button class="active" onclick="allDetailsShowView('dashboard',this)">Dashboard</button>
+ <button onclick="allDetailsShowView('party',this)">Party</button>
+ <button onclick="allDetailsShowView('trade',this)">Trade</button>
+ <button onclick="allDetailsShowView('purchase',this)">Purchase / Sales</button>
+ <button onclick="allDetailsShowView('lc',this)">LC</button>
+ <button onclick="allDetailsShowView('report',this)">Report Form</button>
+ <button onclick="allDetailsShowView('history',this)">History</button>
+ </nav>
+ <div class="ad-wrap">
+ <div id="ad-list" class="ad-card"><h2 id="ad-list-title">All Details List</h2><p style="opacity:.8;font-size:14px">Age List asbe. Notun entry er jonno niche button e click koro.</p>
+ <button class="ad-btn ad-btn-green" onclick="allDetailsOpenForm()">+ New Form</button>
+ <button class="ad-btn ad-btn-ghost" onclick="allDetailsShowReport()">View Report Form</button>
+ <table><thead><tr><th>Party</th><th>Trade</th><th>Purchase Type</th><th>Status</th><th>LC Status</th></tr></thead><tbody id="ad-list-body"></tbody></table></div>
+ <div id="ad-form" class="ad-card ad-hidden"><h2>All Details Form - Main Form</h2><div class="ad-row">
+ <div><label>Party Type</label><select id="ad-party" onchange="allDetailsPreview()"><option>Client</option><option>Vendor</option></select></div>
+ <div><label>Trade Type</label><select id="ad-trade" onchange="allDetailsPreview()"><option>Export</option><option>Import</option><option>Domestic</option><option>Merchant Trade</option></select></div>
+ <div><label>Purchase Type</label><select id="ad-purchase" onchange="allDetailsPreview()"><option>Purchase</option><option>Sales</option></select></div>
+ <div><label>Transaction Complete?</label><select id="ad-complete" onchange="allDetailsPreview()"><option value="no">No - Pending</option><option value="yes">Yes - Closed</option></select></div>
+ <div><label>LC Complete?</label><select id="ad-lc" onchange="allDetailsPreview()"><option value="no">No - Pending</option><option value="yes">Yes - Closed</option></select></div>
+ <div><label>Amount</label><input id="ad-amount" placeholder="Enter Amount"></div></div>
+ <div style="margin-top:16px;display:flex;gap:10px"><button class="ad-btn ad-btn-green" onclick="allDetailsSave()">Save</button><button class="ad-btn ad-btn-ghost" onclick="allDetailsBackToList()">Back to List</button></div><p id="ad-preview" style="margin-top:14px"></p></div>
+ <div id="ad-report" class="ad-card ad-hidden"><h2>Report Form</h2><div id="ad-report-body"></div><button class="ad-btn ad-btn-blue" onclick="allDetailsBackToList()">Back</button></div>
+ <div id="ad-history" class="ad-card ad-hidden"><h2>History Form - With Last Edit Field</h2>
+ <label>Last Edit</label><input id="ad-history-last-edit" readonly placeholder="No history yet">
+ <label>Last Edit By</label><input id="ad-history-by" placeholder="Name">
+ <label>Last Edit Date &amp; Time</label><input type="datetime-local" id="ad-history-date">
+ <label>Last Edit Note / What Changed</label><input id="ad-history-note" placeholder="e.g. Status Pending to Closed">
+ <button class="ad-btn ad-btn-green" style="margin-top:14px" onclick="allDetailsSaveHistory()">Save History</button><div id="ad-history-list" style="margin-top:14px"></div></div>
+ </div></section>`;
+ allDetailsRender();allDetailsPreview();allDetailsUpdateHistory();allDetailsShowView('dashboard');
+}
 const REPORTS={
- 'Profit & Loss Report':()=>{pnlReport()},'Financial Year Summary':fySummary,
+ 'Profit & Loss Report':()=>{pnlReport()},'Financial Year Summary':fySummary,'All Details':allDetailsPage,
  'Client & Vendor Report':clientVendorReport,
  'Purchase Order Details':purchaseOrderReport,
  'Purchase & Sales Quantity Balance Report':purchaseSalesBalanceReport,
