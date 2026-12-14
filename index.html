@@ -42,17 +42,18 @@ nav button:hover,nav button.on{background:#ffffff26}
 nav .sub{background:#00205c55}nav .sub button{padding-left:34px;font-size:15px}
 nav .locked{opacity:.45}
 #app{margin-left:52px}
-header{background:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;position:sticky;top:0;z-index:4}
-header select{width:auto}
+header{background:#fff;padding:4px 14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;position:sticky;top:0;z-index:4}
+header select{width:auto;height:26px;padding:3px 8px}
+header .btn{height:28px;min-height:28px;padding:0 12px}
 #who{margin-left:auto}
-#metal-rates,#rates{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#667}
-#metal-rates label{white-space:nowrap}#metal-rates input{display:inline;margin:0 3px;width:68px;height:24px;padding:3px 4px}
+#metal-rates,#rates{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#667}
+#metal-rates label{white-space:nowrap}#metal-rates input{display:inline;margin:0 3px;width:68px;height:20px;padding:1px 4px}
 #metal-rates small,#rates small{font-size:10px;color:#667}
-#metal-refresh{border:0;border-radius:4px;padding:3px 5px;background:#eef0f4;color:#344;cursor:pointer;font-size:10px;white-space:nowrap}
+#metal-refresh{border:0;border-radius:4px;padding:1px 5px;background:#eef0f4;color:#344;cursor:pointer;font-size:10px;white-space:nowrap;height:20px}
 #metal-rates .price-flash{animation:metal-price-flash .8s ease-out}
 @keyframes metal-price-flash{0%{background:#d9f7df}100%{background:transparent}}
 @media(max-width:640px){#metal-rates{max-width:100%;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}}
-#rates input{width:78px;height:24px;margin-left:3px;padding:3px 4px}
+#rates input{width:78px;height:20px;margin-left:3px;padding:1px 4px}
 #crumb{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 16px 0;color:#566;font-size:13px}
 main{padding:10px 16px 30px}
 .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
@@ -85,7 +86,7 @@ tr.del td{text-decoration:line-through;color:#999}
 .kpis .card,.two .card,.dash .card{margin:0}.dash{display:grid;gap:10px}.kpis b{font-size:21px;display:block}
 .dash svg{width:100%;height:170px}#map{min-height:190px}
 @media(max-width:800px){.kpis,.two{grid-template-columns:1fr 1fr}}@media(max-width:560px){.two{grid-template-columns:1fr}header #co{display:none}}
-#dk{background:#2b2d31;border-radius:14px;padding:12px;color:#e8eefc;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#dk{background:#25282d;border-radius:14px;padding:12px;color:#e8eefc;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .dc{background:#101935;border:1px solid #1c2a52;border-radius:12px;padding:12px;min-width:0;color:#e8eefc}.dc>small{display:block;color:#aab6d6}.dc>b{display:block;font-size:22px;color:#fff;margin:8px 0}.dc svg{width:100%;max-height:220px}.dc p{margin-top:8px;font-size:13px}
 .dtop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.tick{color:#facc15;font-size:13px}
 .material-price-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.material-price-head h2{margin:0 0 12px}.material-price-head small{color:#667;font-size:12px}
@@ -167,6 +168,14 @@ table.pt{white-space:normal;font-size:inherit;margin:0 0 8px;width:100%}.pt th,.
 #all-details table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;white-space:normal}
 #all-details th,#all-details td{padding:10px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left;color:#fff}
 #all-details .ad-hidden{display:none!important}
+#all-details select.ad-party-client,#all-details select.ad-purchase-purchase{background:rgba(34,197,94,.18);border-color:#22c55e;color:#72f29e}
+#all-details select.ad-party-vendor,#all-details select.ad-purchase-sales{background:rgba(255,230,0,.18);border-color:#facc15;color:#ffe600}
+#all-details select.ad-trade-export{background:rgba(0,229,255,.18);border-color:#00e5ff;color:#00e5ff}
+#all-details select.ad-trade-import{background:rgba(255,159,67,.18);border-color:#ff9f43;color:#ffb36b}
+#all-details select.ad-trade-domestic{background:rgba(163,230,53,.18);border-color:#a3e635;color:#b9f36b}
+#all-details select.ad-trade-merchant{background:rgba(232,121,249,.18);border-color:#e879f9;color:#f3a9fc}
+#all-details select.ad-status-pending,#all-details select.ad-lc-pending{background:rgba(255,230,0,.18);border-color:#facc15;color:#ffe600}
+#all-details select.ad-status-closed,#all-details select.ad-lc-closed{background:rgba(34,197,94,.18);border-color:#22c55e;color:#72f29e}
 #all-details .ad-green{color:#22ff88;font-weight:700}#all-details .ad-yellow{color:#ffe600;font-weight:700}
 #all-details .ad-export{color:#00e5ff;font-weight:700}#all-details .ad-import{color:#ff9f43;font-weight:700}
 #all-details .ad-domestic{color:#a3e635;font-weight:700}#all-details .ad-merchant{color:#e879f9;font-weight:700}
@@ -1069,7 +1078,7 @@ function action(a,id){
    drawList();tell('Record permanently deleted.');
   },'Delete Forever');
  }
- if(a==='edit'){editing=id;fill(x);say('','Editing this record.');scrollTo(0,0)}
+ if(a==='edit'){editing=id;openFormView(x);say('','Editing this record.');scrollTo(0,0)}
  if(a==='del'){
   if(!x)return tell('This record no longer exists. Refresh the list and try again.');
   sure('Move this record to the Recycle Bin? You can restore it later or permanently delete it from there.',async()=>{
@@ -1082,17 +1091,31 @@ function action(a,id){
  }
  if(a==='ok'){logVersion(x,'Approved');x.status='Admin approved';persist();drawList()}
 }
+function openFormView(record){
+ const form=$('#form'),list=$('#form + .card.list');
+ if(!form||!list)return;
+ form.hidden=false;list.hidden=true;
+ editing=record&&record.id?record.id:null;
+ fill(record||blank(page));
+ scrollTo(0,0);
+}
+function backToDetailList(){
+ const form=$('#form'),list=$('#form + .card.list');
+ if(!form||!list)return;
+ form.hidden=true;list.hidden=false;
+ editing=null;drawList();scrollTo(0,0);
+}
 function formPage(){
  const def=FORMS[page];
  closeItcLookup();
- $('#main').innerHTML=`<div class="card" id="form">${LOGO()}<h2>Form ${esc(page)}</h2><div id="ai"></div><div class="grid" id="fields"></div>
+ $('#main').innerHTML=`<div class="card" id="form" hidden>${LOGO()}<h2>Form ${esc(page)}</h2><div id="ai"></div><div class="grid" id="fields"></div>
  <div class="itc-lookup" id="itcLookup" role="dialog" aria-label="Indian Customs Tariff matches" hidden><div class="itc-lookup-head"><strong>Indian Customs Tariff matches</strong><button type="button" data-itc-close aria-label="Close ITC HS suggestions">×</button></div><div class="itc-lookup-results" id="itcLookupResults"></div></div>
  ${TABLES(def).length?'<div class="bar"><label><input type="checkbox" id="showSubformDeleted"> Recycle Bin</label></div>':''}
  ${TABLES(def).map(t=>`<h3>${esc(t.title)}</h3><div class="scroll"><table class="items${t.terms?' terms':''}" id="t_${t.k}"></table></div><div class="btns"><button class="btn grey" data-add="${t.k}">${t.add}</button>${t.k==='items'?'<span id="x0"></span>':''}</div>`).join('')}
  ${def.afterItems?.length?'<div class="grid" id="afterItems"></div>':''}
  ${def.foot?'<div class="sum" id="foot"></div>':''}
  <div class="btns"><button class="btn green" id="save">💾 Save</button><button class="btn" id="new">➕ New</button><button class="btn" id="print">🖨️ Print</button><button class="btn" id="rev">🤖 AI Review</button>${def.noClose?'':'<button class="btn grey" id="close">✖ Close</button>'}${(def.extra||[]).map(([l,c],n)=>`<button class="btn ${c}" data-extra="${n}">${l}</button>`).join('')}</div></div>
- <div class="card list"><h2>Details List</h2><div class="bar"><input type="search" id="q" placeholder="🔍 Search..."><button type="button" class="btn grey" id="toggleRecycleBin">Recycle Bin</button></div><div class="scroll"><table id="list"></table></div></div>`;
+ <div class="card list"><h2>Details List</h2><div class="bar"><input type="search" id="q" placeholder="🔍 Search..."><button type="button" class="btn green" id="newForm">+ New Form</button><button type="button" class="btn grey" id="toggleRecycleBin">Recycle Bin</button></div><div class="scroll"><table id="list"></table></div></div>`;
  TABLES(def).forEach(t=>$('#t_'+t.k).parentElement.insertAdjacentHTML('afterend','<small>Subform row changes are saved when you click the main Save button.</small>'));
  showDeletedRows=false;showRecycleBin=false;say('','Ready. I will check this form before saving.');
  fill(blank(page));drawList();
@@ -1111,7 +1134,7 @@ function formPage(){
   }
  };
  $('#form').onpointerdown=e=>{if(!e.target.closest('[data-itc-code],#itcLookup'))closeItcLookup()};
- $('#save').onclick=async()=>{const button=$('#save');button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Saving…';try{await save()}catch(error){say('err','Not saved. An unexpected error occurred:',[error.message||String(error)]);scrollTo(0,0)}finally{if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='💾 Save'}}};$('#rev').onclick=review;$('#new').onclick=()=>{editing=null;render();askDate()};$('#print').onclick=()=>preview(page,recalc());if($('#close'))$('#close').onclick=()=>go('Dashboard');
+ $('#save').onclick=async()=>{const button=$('#save');button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Saving…';try{await save()}catch(error){say('err','Not saved. An unexpected error occurred:',[error.message||String(error)]);scrollTo(0,0)}finally{if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='💾 Save'}}};$('#rev').onclick=review;$('#new').onclick=()=>{openFormView();askDate()};$('#newForm').onclick=()=>{openFormView();askDate()};$('#print').onclick=()=>preview(page,recalc());if($('#close'))$('#close').onclick=backToDetailList;
  $('#form').onclick=e=>{if(e.target.closest('[data-itc-close]'))return closeItcLookup();const sel=e.target.closest('[data-sel]'),low=e.target.closest('[data-l1]');
   if(sel||low){const r=recalc(),v=sel?r['v'+sel.dataset.sel]:r.l1name;if(!v)return tell('Enter the Qty and a price for every item for at least one Vendor first.');$('#f_selected').value=v;return recalc()}
   const add=e.target.closest('[data-add]'),del=e.target.closest('[data-x]'),restore=e.target.closest('[data-restore-row]'),forever=e.target.closest('[data-delete-row-forever]'),ex=e.target.closest('[data-extra]');
@@ -1811,6 +1834,12 @@ function allDetailsShowReport(){
 function allDetailsPreview(){
  const party=$('#ad-party').value,trade=$('#ad-trade').value,purchase=$('#ad-purchase').value;
  const complete=$('#ad-complete').value==='yes',lc=$('#ad-lc').value==='yes';
+ const setValueClass=(id,prefix,value)=>{const el=$('#'+id);if(el)el.className=prefix+'-'+value.toLowerCase().replace(/[^a-z]+/g,'-')};
+ setValueClass('ad-party','ad-party',party);
+ setValueClass('ad-trade','ad-trade',trade==='Merchant Trade'?'merchant':trade);
+ setValueClass('ad-purchase','ad-purchase',purchase);
+ setValueClass('ad-complete','ad-status',complete?'closed':'pending');
+ setValueClass('ad-lc','ad-lc',lc?'closed':'pending');
  $('#ad-preview').innerHTML=`Preview: ${allDetailsPartyColor(party)} | ${allDetailsTradeColor(trade)} | ${allDetailsPurchaseColor(purchase)} | Status: ${allDetailsBadge(complete)} | LC: ${allDetailsBadge(lc)}`;
 }
 function allDetailsSave(){
