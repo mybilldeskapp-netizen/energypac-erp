@@ -61,6 +61,14 @@ main{padding:10px 16px 30px}
 input,select,textarea{width:100%;border:1px solid #8b96a8;border-radius:8px;padding:8px 10px;background:#fff}
 input[type=checkbox]{width:auto}
 input[readonly]{background:#ececec}
+.field-tone-client{background:#e8f7ed!important;color:#137a36!important}
+.field-tone-vendor{background:#fff5bf!important;color:#8a6700!important}
+.field-tone-export{background:#dff8fb!important;color:#007b8a!important}
+.field-tone-import{background:#ffe9d5!important;color:#ad4e00!important}
+.field-tone-domestic{background:#edf8d5!important;color:#4f7d00!important}
+.field-tone-merchant{background:#f8e2fb!important;color:#8a238e!important}
+.field-tone-pending{background:#fff5bf!important;color:#8a6700!important}
+.field-tone-closed{background:#e8f7ed!important;color:#137a36!important}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
@@ -408,7 +416,7 @@ const MENU=[['📊','Dashboard',[]],
 ['🚚','Logistics',[['📝','Data Entry (Logistics)'],['🚛','Transporter Billing & Payment'],['🛃','C&F Billing & Payment']]],
 ['🏬','Inventory',[['📥','Stock In (GRN)'],['📤','Stock Out (Issue)'],['🔧','Stock Adjustment'],['🏬','Warehouse Stock'],['📒','Stock Ledger']]],
 ['👥','HR',[['🗓️','Daily Attendance'],['🪪','Staff Master'],['💰','Salary / Payroll'],['📈','Profit & Loss Report']]],
-['📈','Reports',[['📆','Financial Year Summary'],['👥','Client & Vendor Report'],['📑','All Details'],['🧾','Purchase Order Details'],['📄','Proforma Invoice Details'],['💸','Vendor Payment Report'],['🏦','LC Details Report'],['💰','Sales Invoice Details'],['💰','Client Payment Details'],['🧮','Costing vs Actual'],['📋','Export / Import Register'],['📦','Purchase & Sales Quantity Balance Report']]],
+['📈','Reports',[['📆','Financial Year Summary'],['👥','Client & Vendor Report'],['🧾','Purchase Order Details'],['📄','Proforma Invoice Details'],['💸','Vendor Payment Report'],['🏦','LC Details Report'],['💰','Sales Invoice Details'],['💰','Client Payment Details'],['🧮','Costing vs Actual'],['📋','Export / Import Register'],['📦','Purchase & Sales Quantity Balance Report']]],
 ['⚙️','Setting',[['⚙️','Settings']]]];
 const can=m=>user.role==='Admin'||m==='Dashboard'||(m!=='Setting'&&user.menus.includes(m));
 
@@ -692,8 +700,25 @@ function addProducts(r){
 const say=(cls,title,list=[])=>{const a=$('#ai');a.className=cls;a.innerHTML=`<b>🤖 AI Assistant:</b> ${esc(title)}`+(list.length?'<ul>'+list.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'')};
 const labelOf=(def,k)=>(def.labels&&def.labels[k])||(def.f.find(f=>f.k===k)||{l:k}).l;
 const opts=f=>typeof f.o==='function'?f.o():f.o||[];
+const fieldToneClass=(k,v)=>{
+ const value=String(v??'').trim().toLowerCase();
+ if(['ptype','partytype','party'].includes(k)&&value==='client')return'field-tone-client';
+ if(['ptype','partytype','party'].includes(k)&&value==='vendor')return'field-tone-vendor';
+ if(['trade','tradetype'].includes(k)&&value==='export')return'field-tone-export';
+ if(['trade','tradetype'].includes(k)&&value==='import')return'field-tone-import';
+ if(['trade','tradetype'].includes(k)&&(value==='domestic'||value==='domestic (india)'))return'field-tone-domestic';
+ if(['trade','tradetype'].includes(k)&&value==='merchant trade')return'field-tone-merchant';
+ if(k==='status'&&value==='pending')return'field-tone-pending';
+ if(k==='status'&&value==='closed')return'field-tone-closed';
+ return'';
+};
+const fieldToneHtml=(k,v)=>{
+ const text=String(v??''),tone=fieldToneClass(k,v);
+ return tone?`<span class="${tone}">${esc(text)}</span>`:esc(text);
+};
 function control(f,id,v,row){
  const a=`id="${id}" data-k="${f.k}"`;
+ const tone=fieldToneClass(f.k,v),className=[f.wide?'wide':'',tone].filter(Boolean).join(' '),classAttr=className?` class="${className}"`:'';
  if(f.t==='product-select'){
   const choices=live('Product'),selected=row&&row.code?choices.find(product=>product.code===row.code):choices.find(product=>product.name===v);
   const selectedValue=selected?String(selected.code||`legacy:${selected.name}`):v?`legacy:${v}`:'';
@@ -701,15 +726,15 @@ function control(f,id,v,row){
   const legacy=selectedValue.startsWith('legacy:')&&!choices.some(product=>String(product.code||`legacy:${product.name}`)===selectedValue)?`<option value="${esc(selectedValue)}" selected>${esc(v)}</option>`:'';
   return`<div class="product-select"><input type="search" data-product-search="${id}" aria-label="Search products" placeholder="Search products..." autocomplete="off"><select ${a} class="${f.wide?'wide':''}"><option value="">Select a product</option>${legacy}${options}</select></div>`;
  }
- if(f.t==='sel'){const o=uniq([...opts(f),v]);return `<select ${a} class="${f.wide?'wide':''}"><option value=""></option>${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`}
+ if(f.t==='sel'){const o=uniq([...opts(f),v]);return `<select ${a}${classAttr}><option value=""></option>${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`}
  if(f.t==='purchase-hs')return `<span class="hs-purchase-wrap"><input ${a} type="text" inputmode="numeric" value="${esc(v)}" autocomplete="off"><small class="hs-purchase-country" id="${id}_country_suffix"></small></span>`;
- if(f.t==='combo')return `<input ${a} class="${f.wide?'wide':''}" list="dl_${id}" value="${esc(v)}" autocomplete="off" placeholder="Select or type"><datalist id="dl_${id}">${uniq(opts(f)).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+ if(f.t==='combo')return `<input ${a}${classAttr} list="dl_${id}" value="${esc(v)}" autocomplete="off" placeholder="Select or type"><datalist id="dl_${id}">${uniq(opts(f)).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
  if(f.t==='chk')return `<input ${a} type="checkbox"${v==='Yes'?' checked':''}>`;
- if(f.t==='addr')return `<textarea ${a} rows="4" class="addr" placeholder="Name (first line), then address">${esc(v)}</textarea>`;
- if(f.t==='area')return `<textarea ${a} rows="${f.compact?2:3}"${f.compact?' class="compact"':''}>${esc(v)}</textarea>`;
+ if(f.t==='addr')return `<textarea ${a} rows="4" class="${className?className+' ':''}addr" placeholder="Name (first line), then address">${esc(v)}</textarea>`;
+ if(f.t==='area')return `<textarea ${a} rows="${f.compact?2:3}" class="${className?className+' ':''}${f.compact?'compact':''}">${esc(v)}</textarea>`;
  const isItc=f.k==='itc';
  if(isItc)return `<div class="itc-control"><input ${a} type="text" ${f.t==='ro'?'readonly':''} data-itc-code maxlength="8" inputmode="numeric" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="itcLookup" value="${esc(v)}" autocomplete="off"><div class="itc-info" id="${id}_itc_options" data-itc-info hidden></div></div>`;
- return `<input ${a} type="${f.t==='num'?'number':f.t==='date'?'date':'text'}" ${f.t==='num'?'step="any"':''} ${f.t==='ro'?'readonly':''} value="${esc(v)}" autocomplete="off">`;
+ return `<input ${a}${classAttr} type="${f.t==='num'?'number':f.t==='date'?'date':'text'}" ${f.t==='num'?'step="any"':''} ${f.t==='ro'?'readonly':''} value="${esc(v)}" autocomplete="off">`;
 }
 function filterProductChoices(input){
  const select=document.getElementById(input.dataset.productSearch),query=input.value.trim().toLowerCase();
@@ -1050,7 +1075,7 @@ function drawList(){
   ?`<div class="sbtns" data-id="${x.id}"><button class="btn green" data-a="restore">↩ Restore</button><button class="btn red" data-a="delForever">Delete Forever</button></div>`
   :`<div class="sbtns" data-id="${x.id}"><button class="btn blue" data-a="edit">✏️ Edit</button><button class="btn grey" data-a="hist">History${x.history?` (${x.history.length})`:''}</button><button class="btn green" data-a="excel">📗 Excel</button><button class="btn" data-a="mail">✉️ Email</button><button class="btn red" data-a="del">🗑️ Delete</button>${x.status==='Approval pending'&&user.role==='Admin'?'<button class="btn grey" data-a="ok">✔ Approve</button>':''}</div>`;
  const headers=`<tr>${cols.map(k=>`<th>${esc(labelOf(def,k))}</th>`).join('')}${showRecycleBin?'<th>Deleted Date</th><th>Deleted By</th>':'<th>Status</th><th>Last edit</th>'}<th>Action</th></tr>`;
- $('#list').innerHTML=headers+(data.map(x=>`<tr class="${!showRecycleBin&&def.row?def.row(x):''}">${cols.map(k=>`<td>${esc(x[k])}</td>`).join('')}${showRecycleBin?`<td>${x.deletedAt?new Date(x.deletedAt).toLocaleString('en-IN'):'Date unavailable'}</td><td>${esc(x.deletedBy||'Unknown')}</td>`:`<td>${esc(x.status)}${def.closed&&def.closed(x)?' • Bill closed':''}</td><td>${esc(x.editedBy)} | ${new Date(x.editedAt).toLocaleString('en-IN')}</td>`}<td>${actions(x)}</td></tr>`).join('')||`<tr><td colspan="${cols.length+(showRecycleBin?3:3)}">${showRecycleBin?'Recycle Bin is empty.':'No records yet. Fill the form and save.'}</td></tr>`);
+ $('#list').innerHTML=headers+(data.map(x=>`<tr class="${!showRecycleBin&&def.row?def.row(x):''}">${cols.map(k=>{const tone=fieldToneClass(k,x[k]);return`<td${tone?` class="${tone}"`:''}>${esc(x[k])}</td>`}).join('')}${showRecycleBin?`<td>${x.deletedAt?new Date(x.deletedAt).toLocaleString('en-IN'):'Date unavailable'}</td><td>${esc(x.deletedBy||'Unknown')}</td>`:`<td>${esc(x.status)}${def.closed&&def.closed(x)?' • Bill closed':''}</td><td>${esc(x.editedBy)} | ${new Date(x.editedAt).toLocaleString('en-IN')}</td>`}<td>${actions(x)}</td></tr>`).join('')||`<tr><td colspan="${cols.length+(showRecycleBin?3:3)}">${showRecycleBin?'Recycle Bin is empty.':'No records yet. Fill the form and save.'}</td></tr>`);
 }
 function csv(file,head,body){
  const cell=v=>{v=String(v??'');if(/^[=+@]|^-(?!\d)/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
@@ -1174,13 +1199,15 @@ function popup(html){
 }
 function showHistory(id){
  const def=FORMS[page],x=all(page).find(v=>v.id===id),h=x.history||[];
+ const latest=h.length?h[h.length-1]:null;
+ const lastEdit=latest?`${latest.action||'Edited'} by ${latest.by||'Unknown'}, ${new Date(latest.at).toLocaleString('en-IN')}`:x.editedAt?`Current record edited by ${x.editedBy||'Unknown'}, ${new Date(x.editedAt).toLocaleString('en-IN')}`:'No edits yet.';
  const label=k=>(def.f.find(f=>f.k===k)||TABLES(def).find(t=>t.k===k)||{}).l||(TABLES(def).find(t=>t.k===k)||{}).title||k;
  const blocks=h.map((v,n)=>{
   const next=h[n+1]?h[n+1].before:x;
   const changed=dataKeys(def).filter(k=>showValue(v.before[k])!==showValue(next[k]));
   return`<h3>${n+1}. ${esc(v.action||'Edited')} by ${esc(v.by)}, ${new Date(v.at).toLocaleString('en-IN')}</h3>${changed.length?`<div class="scroll"><table><tr><th>Field</th><th>Old value</th><th>New value</th></tr>${changed.map(k=>`<tr><td>${esc(label(k))}</td><td>${esc(showValue(v.before[k]))}</td><td>${esc(showValue(next[k]))}</td></tr>`).join('')}</table></div><button class="btn green" data-v="${n}" style="margin-top:6px">↩ Restore old values</button>`:''}`;
  }).reverse().join('');
- const d=popup('<h2>Change history</h2>'+(blocks||'<p>No changes yet.</p>'));
+ const d=popup(`<h2>Change history</h2><label>Last Edit<input type="text" readonly value="${esc(lastEdit)}"></label>${blocks||'<p>No changes yet.</p>'}`);
  d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{d.remove();restore(id,+b.dataset.v)});
 }
 /* restore(id) brings back a deleted record; restore(id,n) brings back old values. The current values go to history first. */
@@ -1322,7 +1349,7 @@ function genericDoc(name,r){
  (afterItems.length?pairs(afterItems.map(f=>[printLabel(f.l),value(f)])):'')+sign();
 }
 const docFor=(name,r)=>{const d=DOCS[name];return{html:d?d.make(r):genericDoc(name,r),land:!!(d&&d.land)}};
-const reportDoc=(t,hd,body)=>head()+title(t.toUpperCase())+line(`Financial Year ${fyName(+$('#fy').value)}`)+grid(hd,body.map(r=>r.map((v,n)=>{const amount=isPrintAmountLabel(hd[n]);return td(amount?printAmountValue(v):v,typeof v==='number'?'n':'')})));
+const reportDoc=(t,hd,body)=>head()+title(t.toUpperCase())+line(`Financial Year ${fyName(+$('#fy').value)}`)+grid(hd,body.map(r=>r.map((v,n)=>{const value=v&&typeof v==='object'&&Object.prototype.hasOwnProperty.call(v,'text')?v.text:v;const amount=isPrintAmountLabel(hd[n]);return td(amount?printAmountValue(value):value,typeof value==='number'?'n':'')})));
 
 function sheetEl(html,land){
  $('#pv')?.remove();
@@ -1712,7 +1739,7 @@ function pnl(){
 }
 const MONEYK=/INR|Amount|Total|Value|Sales|Received|Purchase|Expenses|Logistics|DBK|Profit|Balance|Pending|Paid/i;
 function report(title,head,body,extra='',foot=''){
- $('#main').innerHTML=`<div class="card">${LOGO()}<h2>${esc(title)}</h2>${extra}<div class="bar"><input type="search" id="reportSearch" placeholder="🔍 Search this report..."></div><div class="btns" style="margin:0 0 12px"><button class="btn" id="print">🖨️ Print</button><button class="btn green" id="xl">📗 Excel</button></div><div class="scroll"><table id="reportTable"><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${body.map(r=>`<tr data-report-row>${r.map(v=>typeof v==='number'?`<td class="n">${money(v)}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">No data.</td></tr>`}${body.length?`<tr id="reportNoMatch" hidden><td colspan="${head.length}">No matching rows.</td></tr>`:''}</table></div>${foot?`<div class="total">${foot}</div>`:''}</div>`;
+ $('#main').innerHTML=`<div class="card">${LOGO()}<h2>${esc(title)}</h2>${extra}<div class="bar"><input type="search" id="reportSearch" placeholder="🔍 Search this report..."></div><div class="btns" style="margin:0 0 12px"><button class="btn" id="print">🖨️ Print</button><button class="btn green" id="xl">📗 Excel</button></div><div class="scroll"><table id="reportTable"><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${body.map(r=>`<tr data-report-row>${r.map(v=>typeof v==='number'?`<td class="n">${money(v)}</td>`:v&&typeof v==='object'&&v.html?`<td>${v.html}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">No data.</td></tr>`}${body.length?`<tr id="reportNoMatch" hidden><td colspan="${head.length}">No matching rows.</td></tr>`:''}</table></div>${foot?`<div class="total">${foot}</div>`:''}</div>`;
  $('#reportSearch').oninput=e=>{const q=e.target.value.trim().toLowerCase(),rows=$$('#reportTable [data-report-row]');let found=0;rows.forEach(row=>{row.hidden=!!q&&!row.textContent.toLowerCase().includes(q);if(!row.hidden)found++});const noMatch=$('#reportNoMatch');if(noMatch)noMatch.hidden=!q||found>0};
  $('#print').onclick=()=>showSheet(title,reportDoc(title,head,body),true);$('#xl').onclick=()=>excelHtml(title,reportDoc(title,head,body),true);
 }
@@ -1742,7 +1769,7 @@ function fySummary(){
  '<p style="margin-bottom:12px">Purchase by P.O. date, Sales by invoice date. Stock still in warehouse is not deducted from purchase, so a year with purchases but no invoices shows a loss.</p>',
  `7-YEAR TOTAL – Sales ₹ ${t('sales')} | Received ₹ ${t('rec')} | Purchase ₹ ${t('buy')} | Expenses ₹ ${t('exp')} | Profit / Loss ₹ ${t('profit')}`);
 }
-function listReport(title,form){const def=FORMS[form],cols=columns(def);report(title,cols.map(k=>labelOf(def,k)),fyRows(form,+$('#fy').value).map(x=>cols.map(k=>x[k]??'')))}
+function listReport(title,form){const def=FORMS[form],cols=columns(def);report(title,cols.map(k=>labelOf(def,k)),fyRows(form,+$('#fy').value).map(x=>cols.map(k=>{const v=x[k]??'',tone=fieldToneClass(k,v);return tone?{text:String(v),html:fieldToneHtml(k,v)}:v})));}
 function clientVendorReport(){
  const partyType=flt.partyType||'',tradeType=flt.tradeType||'';
  const parties=live('Party').filter(x=>(!partyType||x.ptype===partyType)&&(!tradeType||x.trade===tradeType));
