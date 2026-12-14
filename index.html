@@ -63,10 +63,10 @@ input[type=checkbox]{width:auto}
 input[readonly]{background:#ececec}
 .field-tone-client{background:#e8f7ed!important;color:#137a36!important}
 .field-tone-vendor{background:#fff5bf!important;color:#8a6700!important}
-.field-tone-export{background:#dff8fb!important;color:#007b8a!important}
-.field-tone-import{background:#ffe9d5!important;color:#ad4e00!important}
-.field-tone-domestic{background:#edf8d5!important;color:#4f7d00!important}
-.field-tone-merchant{background:#f8e2fb!important;color:#8a238e!important}
+.field-tone-export{background:#e5f0ff!important;color:#125dc1!important}
+.field-tone-import{background:#ffe0f0!important;color:#c2185b!important}
+.field-tone-domestic{background:#e8f7ed!important;color:#137a36!important}
+.field-tone-merchant{background:#fff5bf!important;color:#8a6700!important}
 .field-tone-pending{background:#fff5bf!important;color:#8a6700!important}
 .field-tone-closed{background:#e8f7ed!important;color:#137a36!important}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
@@ -716,6 +716,10 @@ const fieldToneHtml=(k,v)=>{
  const text=String(v??''),tone=fieldToneClass(k,v);
  return tone?`<span class="${tone}">${esc(text)}</span>`:esc(text);
 };
+const transactionStatus=x=>{
+ const status=String(x&&x.status||'').trim();
+ return !status||status==='Pending'||status==='Approval pending'?'Pending':'Closed';
+};
 function control(f,id,v,row){
  const a=`id="${id}" data-k="${f.k}"`;
  const tone=fieldToneClass(f.k,v),className=[f.wide?'wide':'',tone].filter(Boolean).join(' '),classAttr=className?` class="${className}"`:'';
@@ -1075,7 +1079,7 @@ function drawList(){
   ?`<div class="sbtns" data-id="${x.id}"><button class="btn green" data-a="restore">↩ Restore</button><button class="btn red" data-a="delForever">Delete Forever</button></div>`
   :`<div class="sbtns" data-id="${x.id}"><button class="btn blue" data-a="edit">✏️ Edit</button><button class="btn grey" data-a="hist">History${x.history?` (${x.history.length})`:''}</button><button class="btn green" data-a="excel">📗 Excel</button><button class="btn" data-a="mail">✉️ Email</button><button class="btn red" data-a="del">🗑️ Delete</button>${x.status==='Approval pending'&&user.role==='Admin'?'<button class="btn grey" data-a="ok">✔ Approve</button>':''}</div>`;
  const headers=`<tr>${cols.map(k=>`<th>${esc(labelOf(def,k))}</th>`).join('')}${showRecycleBin?'<th>Deleted Date</th><th>Deleted By</th>':'<th>Status</th><th>Last edit</th>'}<th>Action</th></tr>`;
- $('#list').innerHTML=headers+(data.map(x=>`<tr class="${!showRecycleBin&&def.row?def.row(x):''}">${cols.map(k=>{const tone=fieldToneClass(k,x[k]);return`<td${tone?` class="${tone}"`:''}>${esc(x[k])}</td>`}).join('')}${showRecycleBin?`<td>${x.deletedAt?new Date(x.deletedAt).toLocaleString('en-IN'):'Date unavailable'}</td><td>${esc(x.deletedBy||'Unknown')}</td>`:`<td>${esc(x.status)}${def.closed&&def.closed(x)?' • Bill closed':''}</td><td>${esc(x.editedBy)} | ${new Date(x.editedAt).toLocaleString('en-IN')}</td>`}<td>${actions(x)}</td></tr>`).join('')||`<tr><td colspan="${cols.length+(showRecycleBin?3:3)}">${showRecycleBin?'Recycle Bin is empty.':'No records yet. Fill the form and save.'}</td></tr>`);
+ $('#list').innerHTML=headers+(data.map(x=>{const status=transactionStatus(x),statusTone=fieldToneClass('status',status);return`<tr class="${!showRecycleBin&&def.row?def.row(x):''}">${cols.map(k=>{const tone=fieldToneClass(k,x[k]);return`<td${tone?` class="${tone}"`:''}>${esc(x[k])}</td>`}).join('')}${showRecycleBin?`<td>${x.deletedAt?new Date(x.deletedAt).toLocaleString('en-IN'):'Date unavailable'}</td><td>${esc(x.deletedBy||'Unknown')}</td>`:`<td${statusTone?` class="${statusTone}"`:''}>${esc(status)}${def.closed&&def.closed(x)?' • Bill closed':''}</td><td>${esc(x.editedBy)} | ${new Date(x.editedAt).toLocaleString('en-IN')}</td>`}<td>${actions(x)}</td></tr>`}).join('')||`<tr><td colspan="${cols.length+(showRecycleBin?3:3)}">${showRecycleBin?'Recycle Bin is empty.':'No records yet. Fill the form and save.'}</td></tr>`);
 }
 function csv(file,head,body){
  const cell=v=>{v=String(v??'');if(/^[=+@]|^-(?!\d)/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
