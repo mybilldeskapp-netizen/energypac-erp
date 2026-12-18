@@ -46,7 +46,7 @@ header{background:#fff;padding:4px 14px;display:flex;flex-wrap:wrap;gap:4px 10px
 header select{width:auto;height:26px;padding:3px 8px}
 header .btn{height:28px;min-height:28px;padding:0 12px}
 header .account-actions{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap}
-#top-rates{display:flex;align-items:center;flex:0 1 520px;width:520px;height:20px;max-width:42vw;overflow:hidden;white-space:nowrap;background:#fff4bf;border:1px solid #eadb88;border-radius:6px;padding:0 6px;color:#665;font-size:10px}
+#top-rates{display:flex;align-items:center;flex:0 1 520px;width:520px;height:20px;max-width:42vw;overflow:hidden;white-space:nowrap;background:#f4d35e;border:1px solid #d5a900;border-radius:6px;padding:0 6px;color:#594300;font-size:10px}
 #top-rates-content{display:flex;width:max-content;will-change:transform;animation:top-rates-marquee 28s linear infinite}
 #top-rates-track,#top-rates-copy,.top-rates-track-clone{display:flex;align-items:center;gap:8px;flex-shrink:0}
 #top-rates:hover #top-rates-content,#top-rates:focus-within #top-rates-content{animation-play-state:paused}
@@ -437,7 +437,7 @@ const PURCHASE_COUNTRY_CODES={India:'IND',Bangladesh:'BD',Nepal:'NPL',Bhutan:'BT
 const PURCHASE_COUNTRIES=COUNTRY.map(name=>`${PURCHASE_COUNTRY_CODES[name]||name.toUpperCase().slice(0,3)} - ${name}`);
 const purchaseCountryShort=value=>{const text=String(value||'').trim(),code=text.match(/^([A-Z]{2,3})\s*[-–]/i);return code?code[1].toUpperCase():PURCHASE_COUNTRY_CODES[text]||text.toUpperCase().slice(0,3)};
 const products=names('Product','name'), clients=names('Client','name'), vendors=names('Vendor','name'), trans=names('Transporter','name'), cnf=names('C&F Agent','name'), invs=names('Sales Invoice','no');
-const PROD=()=>S('product','Product',products,{wide:true}), UNITF=()=>S('unit','Unit',UNIT);
+const PROD=()=>S('product','Product',products,{wide:true,t:'product-select'}), UNITF=()=>S('unit','Unit',UNIT);
 const REQUISITION_PRODUCT=()=>({k:'product',l:'Product Name',req:true,wide:true});
 const sum=(rows,f)=>r2((rows||[]).reduce((a,x)=>a+f(x),0));
 const lineTotal=rows=>sum(rows,x=>num(x.qty)*num(x.price));
@@ -499,7 +499,7 @@ const FORMS={
   for(const i of r.items||[]){const p=[1,2,3].map(n=>r['v'+n]?num(i['p'+n]):0),pos=p.filter(Boolean);i.l1p=pos.length?Math.min(...pos):'';i.best=pos.length?r['v'+(p.indexOf(i.l1p)+1)]||'':''}},
  foot:r=>comparison(r),
  noClose:1,
- extra:[['Make PO','dark',()=>{const q=collect();recalcOn(q);save(()=>{const r={...blank('Purchase Order & Bill'),quote:q.no};go('Purchase Order & Bill');fill({...r,...FORMS[page].pick.quote(r)})})}]]},
+ extra:[['Make PO','dark',()=>{const q=collect();recalcOn(q);save(()=>{const r={...blank('Purchase Order & Bill'),quote:q.no};go('Purchase Order & Bill');openFormView({...r,...FORMS[page].pick.quote(r)})})}]]},
 'Purchase Order & Bill':{store:'Purchase Order',cols:['no','date','ptype','vendor','item','total','balance'],labels:{item:'item'},
  f:F([S('ptype','Purchase Type',['Export','Import','Domestic','Merchant Trade']),S('vendor','Vendor (Selected)*',vendors),S('quote','Quotation Ref No.',names('Quotation & Comparison','no')),'no|Purchase Order No.*','date|PO Date|date','requisitioner|Requisitioner','via|Shipped Via','terms|Terms','gstno|GST No.','lut|LUT No.','gstp|GST %|num','gstamt|GST Amount|ro','shipto|Ship To Address|area','vtax|Vendor Tax Invoices (from receipts below)|ro',S('currency','Currency',CUR),'rate|Rate to INR|num',S('fterms','Freight Terms',['F.O.R','Ex-Works','CIF','CPT']),'freight|Freight Amount|num','orderVal|Order Value (Material)|ro','total|Total Order Value|ro','advp|Advance Payment % (on Order Value)|num','adv|Advance Amount|ro','recVal|Received Material Value|ro','pendVal|Pending Material Value|ro','payable|Payable Value (Received + F.O.R Freight)|ro','paid|Paid so far (Advance + Payments)|ro','balance|Balance Payable|ro','yourRef|Your Ref','attn|Kind Attention','subject|Subject',{k:'poNote',l:'PO Note (Notification / LUT / Destination)',t:'area',full:1},'checkedBy|Checked By','signatory|Authorized Signatory']),
  items:[PROD(),...F(['itc|ITC HS Code (India)','hs|HS Code No. (Sales Country)']),UNITF(),...F(['qty|Order Qty|num','price|Price|num'])],
@@ -520,7 +520,7 @@ const FORMS={
  calc:r=>{const x=num(r.rate)||1;for(const i of r.items||[]){i.cost=r2(num(i.qty)*num(i.price)+num(i.freight)+num(i.bank)+num(i.cf)+num(i.duty)+num(i.other));i.sales=r2(i.cost*(1+num(i.profit)/100));i.salesFc=r2(i.sales/x)}
   r.totalCost=sum(r.items,i=>i.cost);r.salesCost=sum(r.items,i=>i.sales);r.freightFc=r2(sum(r.items,i=>num(i.freight))/x);r.totalFc=sum(r.items,i=>i.salesFc)},
  foot:()=>'Sales cost = total cost + (total cost × profit %). Sales value (FC) = sales cost ÷ exchange rate. Total cost = Qty × Purchase price + Freight + Bank + C&F + Duty + Other.',
- extra:[['Make PI','gold',()=>{const c=recalc();save(()=>{const r=blank('Proforma Invoice');go('Proforma Invoice');fill({...r,...fromCosting(c)})})}]]},
+ extra:[['Make PI','gold',()=>{const c=recalc();save(()=>{const r=blank('Proforma Invoice');go('Proforma Invoice');openFormView({...r,...fromCosting(c)})})}]]},
 'Proforma Invoice':{...PI,pick:{...PI.pick,costing:r=>{const c=find('Costing','no',r.costing);return c?fromCosting(c):{}}}},
 'Vendor payment':{store:'Vendor Payment',row:x=>{const po=x.billref&&find('Purchase Order','no',x.billref),balance=purchaseOrderBalance(po);return x.billref&&balance!==null&&balance<=0.005&&po&&lineTotal(po.items||[])>0?'red':''},closed:x=>{const po=x.billref&&find('Purchase Order','no',x.billref);return !!(po&&purchaseOrderBalance(po)<=0.005&&lineTotal(po.items||[])>0)},cols:['date','vendor','mode','billref','currency','amount','paidInr','fx'],labels:{paidInr:'Amount (INR)',fx:'FX gain/loss',amount:'Amount (FC)'},
  f:F(['date|Date|date',S('vendor','Vendor*',vendors),S('mode','Mode',['Advance','Part payment','Full payment','Against invoice']),S('billref','Bill ref',names('Purchase Order','no')),S('currency','Currency',CUR),'amount|Amount (FC)*|num','rate|Settlement rate|num','booking|Booking rate|num','charge|Bank charge (INR)|num','paidInr|Paid (INR)|ro','fx|Exchange gain / loss (INR)|ro']),def:{currency:'USD',mode:'Advance'},
@@ -734,10 +734,8 @@ function control(f,id,v,row){
  const a=`id="${id}" data-k="${f.k}"`;
  const tone=row?fieldToneClass(f.k,v):'',className=[f.wide?'wide':'',tone].filter(Boolean).join(' '),classAttr=className?` class="${className}"`:'';
  if(f.t==='product-select'){
-  const choices=live('Product'),selected=row&&row.code?choices.find(product=>product.code===row.code):choices.find(product=>product.name===v);
-  const selectedValue=selected?String(selected.code||`legacy:${selected.name}`):v?`legacy:${v}`:'';
-  const options=choices.map(product=>{const code=String(product.code||`legacy:${product.name}`),label=[product.name,product.model,product.code].filter(Boolean).join(' — ');return`<option value="${esc(code)}"${code===selectedValue?' selected':''}>${esc(label)}</option>`}).join('');
-  const legacy=selectedValue.startsWith('legacy:')&&!choices.some(product=>String(product.code||`legacy:${product.name}`)===selectedValue)?`<option value="${esc(selectedValue)}" selected>${esc(v)}</option>`:'';
+  const choices=uniq(opts(f)),options=choices.map(name=>`<option value="${esc(name)}"${name===v?' selected':''}>${esc(name)}</option>`).join('');
+  const legacy=v&&!choices.includes(v)?`<option value="${esc(v)}" selected>${esc(v)}</option>`:'';
   return`<div class="product-select"><input type="search" data-product-search="${id}" aria-label="Search products" placeholder="Search products..." autocomplete="off"><select ${a} class="${f.wide?'wide':''}"><option value="">Select a product</option>${legacy}${options}</select></div>`;
  }
  if(f.t==='sel'){const o=uniq([...opts(f),v]);return `<select ${a}${classAttr}><option value=""></option>${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`}
@@ -1016,6 +1014,8 @@ function formChange(e){
  const item=e.target.closest('table.items');
  if(page==='Requisition'&&item&&(k==='hs'||k==='country'))syncRequisitionHsSuffix(k==='hs'?e.target:item.querySelector(`#${e.target.id.split('_')[0]}_${e.target.id.split('_')[1]}_hs`));
  if(item&&k==='product'){
+  const search=e.target.closest('.product-select')?.querySelector('[data-product-search]');
+  if(search){search.value='';filterProductChoices(search)}
   const[p,n]=e.target.id.split('_'),productName=e.target.value.trim();
   if(page==='Requisition'){
    const product=requisitionProduct(productName),code=$(`#${p}_${n}_code`);
