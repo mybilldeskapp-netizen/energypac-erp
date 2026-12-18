@@ -437,7 +437,7 @@ const PURCHASE_COUNTRY_CODES={India:'IND',Bangladesh:'BD',Nepal:'NPL',Bhutan:'BT
 const PURCHASE_COUNTRIES=COUNTRY.map(name=>`${PURCHASE_COUNTRY_CODES[name]||name.toUpperCase().slice(0,3)} - ${name}`);
 const purchaseCountryShort=value=>{const text=String(value||'').trim(),code=text.match(/^([A-Z]{2,3})\s*[-–]/i);return code?code[1].toUpperCase():PURCHASE_COUNTRY_CODES[text]||text.toUpperCase().slice(0,3)};
 const products=names('Product','name'), clients=names('Client','name'), vendors=names('Vendor','name'), trans=names('Transporter','name'), cnf=names('C&F Agent','name'), invs=names('Sales Invoice','no');
-const PROD=()=>S('product','Product',products,{wide:true,t:'product-select'}), UNITF=()=>S('unit','Unit',UNIT);
+const PROD=()=>S('product','Product',products,{wide:true,t:'combo'}), UNITF=()=>S('unit','Unit',UNIT);
 const REQUISITION_PRODUCT=()=>({k:'product',l:'Product Name',req:true,wide:true});
 const sum=(rows,f)=>r2((rows||[]).reduce((a,x)=>a+f(x),0));
 const lineTotal=rows=>sum(rows,x=>num(x.qty)*num(x.price));
@@ -733,11 +733,6 @@ const transactionStatus=x=>{
 function control(f,id,v,row){
  const a=`id="${id}" data-k="${f.k}"`;
  const tone=row?fieldToneClass(f.k,v):'',className=[f.wide?'wide':'',tone].filter(Boolean).join(' '),classAttr=className?` class="${className}"`:'';
- if(f.t==='product-select'){
-  const choices=uniq(opts(f)),options=choices.map(name=>`<option value="${esc(name)}"${name===v?' selected':''}>${esc(name)}</option>`).join('');
-  const legacy=v&&!choices.includes(v)?`<option value="${esc(v)}" selected>${esc(v)}</option>`:'';
-  return`<div class="product-select"><input type="search" data-product-search="${id}" aria-label="Search products" placeholder="Search products..." autocomplete="off"><select ${a} class="${f.wide?'wide':''}"><option value="">Select a product</option>${legacy}${options}</select></div>`;
- }
  if(f.t==='sel'){const o=uniq([...opts(f),v]);return `<select ${a}${classAttr}><option value=""></option>${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`}
  if(f.t==='purchase-hs')return `<span class="hs-purchase-wrap"><input ${a} type="text" inputmode="numeric" value="${esc(v)}" autocomplete="off"><small class="hs-purchase-country" id="${id}_country_suffix"></small></span>`;
  if(f.t==='combo')return `<input ${a}${classAttr} list="dl_${id}" value="${esc(v)}" autocomplete="off" placeholder="Select or type"><datalist id="dl_${id}">${uniq(opts(f)).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
@@ -747,11 +742,6 @@ function control(f,id,v,row){
  const isItc=f.k==='itc';
  if(isItc)return `<div class="itc-control"><input ${a} type="text" ${f.t==='ro'?'readonly':''} data-itc-code maxlength="8" inputmode="numeric" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="itcLookup" value="${esc(v)}" autocomplete="off"><div class="itc-info" id="${id}_itc_options" data-itc-info hidden></div></div>`;
  return `<input ${a}${classAttr} type="${f.t==='num'?'number':f.t==='date'?'date':'text'}" ${f.t==='num'?'step="any"':''} ${f.t==='ro'?'readonly':''} value="${esc(v)}" autocomplete="off">`;
-}
-function filterProductChoices(input){
- const select=document.getElementById(input.dataset.productSearch),query=input.value.trim().toLowerCase();
- if(!select)return;
- [...select.options].forEach(option=>{option.hidden=!!query&&!option.selected&&!option.textContent.toLowerCase().includes(query)});
 }
 function nextNo(name){const p=FORMS[name].num,n=all(name).reduce((m,x)=>Math.max(m,+(String(x.no).match(/(\d+)$/)||[0,0])[1]),0);return `${p}-${String(n+1).padStart(4,'0')}`}
 const TABLES=def=>[def.items&&{k:'items',p:'i',cols:def.items,title:def.itemsTitle||'Items',add:def.itemsAdd||'+ Add Item'},def.items3&&{k:'items3',p:'t',cols:def.items3,title:def.items3Title,add:def.items3Add,terms:1},def.items2&&{k:'items2',p:'j',cols:def.items2,title:def.items2Title,add:def.items2Add||'+ Add Item',terms:!!def.items2[0]&&def.items2[0].k==='term'}].filter(Boolean);
@@ -1014,8 +1004,6 @@ function formChange(e){
  const item=e.target.closest('table.items');
  if(page==='Requisition'&&item&&(k==='hs'||k==='country'))syncRequisitionHsSuffix(k==='hs'?e.target:item.querySelector(`#${e.target.id.split('_')[0]}_${e.target.id.split('_')[1]}_hs`));
  if(item&&k==='product'){
-  const search=e.target.closest('.product-select')?.querySelector('[data-product-search]');
-  if(search){search.value='';filterProductChoices(search)}
   const[p,n]=e.target.id.split('_'),productName=e.target.value.trim();
   if(page==='Requisition'){
    const product=requisitionProduct(productName),code=$(`#${p}_${n}_code`);
@@ -1159,7 +1147,7 @@ function formPage(){
  TABLES(def).forEach(t=>$('#t_'+t.k).parentElement.insertAdjacentHTML('afterend','<small>Subform row changes are saved when you click the main Save button.</small>'));
  showDeletedRows=false;showRecycleBin=false;say('','Ready. I will check this form before saving.');
  fill(blank(page));drawList();
- $('#form').oninput=e=>{const search=e.target.closest('[data-product-search]');if(search){filterProductChoices(search);return}if(e.target.tagName!=='SELECT')formChange(e)};$('#form').onchange=formChange;
+ $('#form').oninput=e=>{if(e.target.tagName!=='SELECT')formChange(e)};$('#form').onchange=formChange;
  $('#form').onfocusin=e=>{if(e.target.matches('[data-itc-code]')&&activeItcInput!==e.target)closeItcLookup()};
  $('#form').onkeydown=e=>{
   const input=e.target;if(!input.matches('[data-itc-code]'))return;
