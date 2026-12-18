@@ -126,6 +126,7 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(760px,94vw);max-height
 .itc-info strong{display:block;margin-bottom:2px}.itc-info .itc-found{color:#137333}
 .itc-lookup{position:fixed;top:0;left:0;transform:none;z-index:70;width:min(560px,calc(100vw - 24px));max-height:55vh;overflow:hidden;border:1px solid #53677d;border-radius:10px;background:#fff;color:#222;box-shadow:0 12px 36px #0005}
 .itc-lookup-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;background:#f5f6f8;border-bottom:1px solid #dfe3e8}
+.product-lookup{max-height:45vh}.product-lookup .itc-lookup-results{max-height:calc(45vh - 45px)}
 .itc-lookup-head button{border:0;background:transparent;color:#53677d;font-size:20px;line-height:1;cursor:pointer}
 .itc-lookup-results{max-height:calc(55vh - 45px);overflow:auto}
 .itc-option{display:flex;width:100%;gap:10px;align-items:flex-start;text-align:left;padding:7px 10px;border:0;border-radius:0;background:#fff;color:#222;cursor:pointer;white-space:normal}
@@ -437,7 +438,7 @@ const PURCHASE_COUNTRY_CODES={India:'IND',Bangladesh:'BD',Nepal:'NPL',Bhutan:'BT
 const PURCHASE_COUNTRIES=COUNTRY.map(name=>`${PURCHASE_COUNTRY_CODES[name]||name.toUpperCase().slice(0,3)} - ${name}`);
 const purchaseCountryShort=value=>{const text=String(value||'').trim(),code=text.match(/^([A-Z]{2,3})\s*[-–]/i);return code?code[1].toUpperCase():PURCHASE_COUNTRY_CODES[text]||text.toUpperCase().slice(0,3)};
 const products=names('Product','name'), clients=names('Client','name'), vendors=names('Vendor','name'), trans=names('Transporter','name'), cnf=names('C&F Agent','name'), invs=names('Sales Invoice','no');
-const PROD=()=>S('product','Product',products,{wide:true,t:'combo'}), UNITF=()=>S('unit','Unit',UNIT);
+const PROD=()=>S('product','Product',products,{wide:true,t:'product-combo'}), UNITF=()=>S('unit','Unit',UNIT);
 const REQUISITION_PRODUCT=()=>({k:'product',l:'Product Name',req:true,wide:true});
 const sum=(rows,f)=>r2((rows||[]).reduce((a,x)=>a+f(x),0));
 const lineTotal=rows=>sum(rows,x=>num(x.qty)*num(x.price));
@@ -515,7 +516,7 @@ const FORMS={
  foot:r=>`Total: ${money(r.total)} | INR ${money(r.totalInr)}`},
 'Purchase & sales costing':{store:'Costing',numFn:cstNo,cols:['no','date','client','currency','rate','totalCost','salesCost'],
  f:F(['date|Date|date',S('client','Client*',clients),S('currency','Sales currency',CUR),'rate|Exchange rate to INR|num','no|Costing Ref No.|ro','totalCost|Total cost (INR)|ro','salesCost|Sales cost (INR)|ro','freightFc|Total Freight (Currency)|ro','totalFc|Total Amount (Currency)|ro']),
- items:[PROD(),UNITF(),...F(['qty|Qty|num','price|Purchase price (INR)|num','freight|Freight|num','bank|Bank|num','cf|C&F|num','duty|Duty|num','other|Other|num','profit|Profit %|num','cost|Total cost|ro','sales|Sales cost|ro','salesFc|Total Amount (FC)|ro'])],itemsAdd:'Add product line',def:{currency:'USD'},
+ items:[PROD(),...F(['itc|ITC HS Code (India)','hs|HS Code No. (Sales Country)']),UNITF(),...F(['qty|Qty|num','price|Purchase price (INR)|num','freight|Freight|num','bank|Bank|num','cf|C&F|num','duty|Duty|num','other|Other|num','profit|Profit %|num','cost|Total cost|ro','sales|Sales cost|ro','salesFc|Total Amount (FC)|ro'])],itemsAdd:'Add product line',def:{currency:'USD'},
  pick:{currency:fillRate},
  calc:r=>{const x=num(r.rate)||1;for(const i of r.items||[]){i.cost=r2(num(i.qty)*num(i.price)+num(i.freight)+num(i.bank)+num(i.cf)+num(i.duty)+num(i.other));i.sales=r2(i.cost*(1+num(i.profit)/100));i.salesFc=r2(i.sales/x)}
   r.totalCost=sum(r.items,i=>i.cost);r.salesCost=sum(r.items,i=>i.sales);r.freightFc=r2(sum(r.items,i=>num(i.freight))/x);r.totalFc=sum(r.items,i=>i.salesFc)},
@@ -643,12 +644,17 @@ function check(name,r){
     if(!i.product)E(id('product'),row+'Enter the Product Name.');
     else if(!i.code)E(id('code'),row+'Item Code could not be generated.');
    }else if(!i[first]&&first!=='vehicle')E(id(first),row+'Select '+def.items[0].l+'.');
+   else if(def.items[0].t==='product-combo'&&!find('Product','name',i[first]))E(id(first),row+'Select a product from the product list.');
    if(name==='Requisition'&&!i.country)E(id('country'),row+'Select a Purchase Country.');
    for(const c of def.items)if(c.t==='num'&&num(i[c.k])<0&&name!=='Stock Adjustment')E(id(c.k),row+c.l+' cannot be negative.');
    if(def.items.some(c=>c.k==='qty')&&!num(i.qty))E(id('qty'),row+'Enter the Qty.');
    if(i.itc&&(!/^\d{8}$/.test(i.itc)||!validTariff(i.itc))){E(id('itc'),`${row}This code is not in the Indian Customs Tariff. The field has been cleared.`);clear.push(id('itc'))}
    else if(i.hs&&i.itc&&i.hs.slice(0,4)!==i.itc.slice(0,4)){E(id('hs'),`${row}The first 4 digits of the HS Code (${i.hs.slice(0,4)}) do not match the ITC HS Code (${i.itc.slice(0,4)}). The field has been cleared.`);clear.push(id('hs'))}
   });
+ }
+ if(def.items2){
+  const product=def.items2.find(c=>c.k==='product'&&c.t==='product-combo');
+  if(product)(r.items2||[]).forEach((i,n)=>{if(i.product&&!find('Product','name',i.product))E(`j_${n}_product`,`Receipt ${n+1}: Select a product from the product list.`)});
  }
  if(name==='Product details'){
   if(!r.code){r.code=nextProductCode(r);if($('#f_code'))$('#f_code').value=r.code}
@@ -688,7 +694,7 @@ function check(name,r){
  return{err,warn,bad,clear};
 }
 /* ---------- generic form page ---------- */
-let rows=[],deletedRows={},showDeletedRows=false,showRecycleBin=false,activeItcInput=null;
+let rows=[],deletedRows={},showDeletedRows=false,showRecycleBin=false,activeItcInput=null,activeProductInput=null;
 let productTypeManual=false,productModelManual=false;
 const PO_NOTE='Purchase Order for procuring goods of concessional rate of GST in term of Notification No.41/2017-Integrated Tax (Rate) dated 23.10.2017. IEC NO. 0205015794 RCMC NO. ER/7/2021-2022 LUT NO. AD190426013339Z DTD. 20.04.2026 Final Destination of Materials : Benapole Bangladesh.';
 const PO_TERMS=[['Price','tPrice','F.O.R. Howrah.'],['GST','tGst','0.1% Extra as we shall Exporting these items.'],['Delivery','tDelivery',''],['Payment','tPayment','100% against Proforma Invoice before dispatch.'],['Warranty','tWarranty','One year from the date of dispatch.'],['Test Certificates','tTest','You will have to provide us with all test certificates and Catalogues.'],['Packing','tPacking','The above rates are inclusive of PVC Drum packing.'],['Freight','tFreight','Inclusive.']];
@@ -735,6 +741,7 @@ function control(f,id,v,row){
  const tone=row?fieldToneClass(f.k,v):'',className=[f.wide?'wide':'',tone].filter(Boolean).join(' '),classAttr=className?` class="${className}"`:'';
  if(f.t==='sel'){const o=uniq([...opts(f),v]);return `<select ${a}${classAttr}><option value=""></option>${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`}
  if(f.t==='purchase-hs')return `<span class="hs-purchase-wrap"><input ${a} type="text" inputmode="numeric" value="${esc(v)}" autocomplete="off"><small class="hs-purchase-country" id="${id}_country_suffix"></small></span>`;
+ if(f.t==='product-combo')return `<input ${a}${classAttr} type="text" data-product-input role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="productLookup" value="${esc(v)}" autocomplete="off" placeholder="Type to search products">`;
  if(f.t==='combo')return `<input ${a}${classAttr} list="dl_${id}" value="${esc(v)}" autocomplete="off" placeholder="Select or type"><datalist id="dl_${id}">${uniq(opts(f)).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
  if(f.t==='chk')return `<input ${a} type="checkbox"${v==='Yes'?' checked':''}>`;
  if(f.t==='addr')return `<textarea ${a} rows="4" class="${className?className+' ':''}addr" placeholder="Name (first line), then address">${esc(v)}</textarea>`;
@@ -934,8 +941,48 @@ function repositionItcLookup(){
  lookup.style.top=(rect.bottom+3)+'px';
  lookup.style.width=width+'px';
 }
+function showProductLookup(input){
+ const lookup=$('#productLookup'),results=$('#productLookupResults');
+ if(!lookup||!results)return;
+ closeItcLookup();
+ const query=input.value.trim().toLowerCase();
+ if(!query){closeProductLookup();return}
+ activeProductInput=input;
+ const matches=products().filter(name=>name.toLowerCase().includes(query)),visible=matches.slice(0,12);
+ const active=visible.length?Math.min(+(input.dataset.productActive||0),visible.length-1):0;
+ input.dataset.productActive=active;
+ results.innerHTML=visible.length?visible.map((name,n)=>`<button type="button" class="itc-option${n===active?' active':''}" role="option" aria-selected="${n===active}" data-product-option="${esc(name)}"><span class="itc-option-desc">${esc(name)}</span></button>`).join('')+(matches.length>12?'<div class="itc-option-note">Type more to narrow the results.</div>':''):`<div class="itc-option-note">No products match “${esc(input.value.trim())}”.</div>`;
+ const rect=input.getBoundingClientRect(),width=Math.min(560,Math.max(rect.width,280),window.innerWidth-24);
+ lookup.style.left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12))+'px';
+ lookup.style.top=(rect.bottom+3)+'px';
+ lookup.style.width=width+'px';
+ lookup.hidden=false;
+ input.setAttribute('aria-expanded','true');
+ results.onpointerdown=e=>{if(e.target.closest('[data-product-option]'))e.preventDefault()};
+}
+function repositionProductLookup(){
+ if(!activeProductInput||$('#productLookup')?.hidden)return;
+ const rect=activeProductInput.getBoundingClientRect(),lookup=$('#productLookup'),width=Math.min(560,Math.max(rect.width,280),window.innerWidth-24);
+ lookup.style.left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12))+'px';
+ lookup.style.top=(rect.bottom+3)+'px';
+ lookup.style.width=width+'px';
+}
+function closeProductLookup(){
+ const lookup=$('#productLookup');
+ if(lookup)lookup.hidden=true;
+ if(activeProductInput)activeProductInput.setAttribute('aria-expanded','false');
+ activeProductInput=null;
+}
+function selectProduct(input,name){
+ if(!products().includes(name))return;
+ input.value=name;
+ input.dispatchEvent(new Event('input',{bubbles:true}));
+ closeProductLookup();
+}
 window.addEventListener('scroll',repositionItcLookup,true);
 window.addEventListener('resize',repositionItcLookup);
+window.addEventListener('scroll',repositionProductLookup,true);
+window.addEventListener('resize',repositionProductLookup);
 function closeItcLookup(){
  const lookup=$('#itcLookup');
  if(lookup)lookup.hidden=true;
@@ -1015,9 +1062,9 @@ function formChange(e){
    }else{$(`#${p}_${n}_model`).value=inferredProductModel(productName)}
   }else{
    const product=find('Product','name',productName);
-   if(product)for(const x of ['unit','itc','hs']){
+   for(const x of ['unit','itc','hs']){
     const el=$(`#${p}_${n}_${x}`);
-    if(el&&!el.readOnly&&product[x]){el.value=product[x];if(x==='itc')showItcInfo(el)}
+    if(el&&!el.readOnly){el.value=product?product[x]||'':'';if(x==='itc')showItcInfo(el)}
    }
   }
  }
@@ -1135,9 +1182,10 @@ function backToDetailList(){
 }
 function formPage(){
  const def=FORMS[page];
- closeItcLookup();
+ closeItcLookup();closeProductLookup();
  $('#main').innerHTML=`<div class="card" id="form" hidden>${LOGO()}<h2>Form ${esc(page)}</h2><div id="ai"></div><div class="grid" id="fields"></div>
  <div class="itc-lookup" id="itcLookup" role="dialog" aria-label="Indian Customs Tariff matches" hidden><div class="itc-lookup-head"><strong>Indian Customs Tariff matches</strong><button type="button" data-itc-close aria-label="Close ITC HS suggestions">×</button></div><div class="itc-lookup-results" id="itcLookupResults"></div></div>
+ <div class="itc-lookup product-lookup" id="productLookup" role="listbox" aria-label="Product suggestions" hidden><div class="itc-lookup-head"><strong>Products</strong></div><div class="itc-lookup-results" id="productLookupResults"></div></div>
  ${TABLES(def).length?'<div class="bar"><label><input type="checkbox" id="showSubformDeleted"> Recycle Bin</label></div>':''}
  ${TABLES(def).map(t=>`<h3>${esc(t.title)}</h3><div class="scroll"><table class="items${t.terms?' terms':''}" id="t_${t.k}"></table></div><div class="btns"><button class="btn grey" data-add="${t.k}">${t.add}</button>${t.k==='items'?'<span id="x0"></span>':''}</div>`).join('')}
  ${def.afterItems?.length?'<div class="grid" id="afterItems"></div>':''}
@@ -1147,10 +1195,22 @@ function formPage(){
  TABLES(def).forEach(t=>$('#t_'+t.k).parentElement.insertAdjacentHTML('afterend','<small>Subform row changes are saved when you click the main Save button.</small>'));
  showDeletedRows=false;showRecycleBin=false;say('','Ready. I will check this form before saving.');
  fill(blank(page));drawList();
- $('#form').oninput=e=>{if(e.target.tagName!=='SELECT')formChange(e)};$('#form').onchange=formChange;
- $('#form').onfocusin=e=>{if(e.target.matches('[data-itc-code]')&&activeItcInput!==e.target)closeItcLookup()};
+ $('#form').oninput=e=>{if(e.target.matches('[data-product-input]')){e.target.dataset.productActive='0';showProductLookup(e.target);formChange(e);return}if(e.target.tagName!=='SELECT')formChange(e)};$('#form').onchange=formChange;
+ $('#form').onfocusin=e=>{if(e.target.matches('[data-itc-code]')&&activeItcInput!==e.target)closeItcLookup();if(activeProductInput&&activeProductInput!==e.target)closeProductLookup()};
  $('#form').onkeydown=e=>{
-  const input=e.target;if(!input.matches('[data-itc-code]'))return;
+  const input=e.target;
+  if(input.matches('[data-product-input]')){
+   if(e.key==='Escape'){closeProductLookup();return}
+   const options=[...$('#productLookupResults').querySelectorAll('[data-product-option]')];
+   if((e.key==='ArrowDown'||e.key==='ArrowUp')&&options.length){
+    e.preventDefault();const step=e.key==='ArrowDown'?1:-1,current=+(input.dataset.productActive||0);
+    input.dataset.productActive=(current+step+options.length)%options.length;showProductLookup(input);
+   }else if(e.key==='Enter'&&options.length&&!$('#productLookup').hidden){
+    e.preventDefault();selectProduct(input,options[+(input.dataset.productActive||0)].dataset.productOption);
+   }
+   return;
+  }
+  if(!input.matches('[data-itc-code]'))return;
   if(e.key==='Escape'){closeItcLookup();return}
   const options=[...$('#itcLookupResults').querySelectorAll('[data-itc-option]')];
   if(!options.length)return;
@@ -1161,9 +1221,9 @@ function formPage(){
    const option=options[+(input.dataset.itcActive||0)];if(option){e.preventDefault();selectItcCode(input,option.dataset.itcOption)}
   }
  };
- $('#form').onpointerdown=e=>{if(!e.target.closest('[data-itc-code],#itcLookup'))closeItcLookup()};
+ $('#form').onpointerdown=e=>{if(!e.target.closest('[data-itc-code],#itcLookup'))closeItcLookup();if(!e.target.closest('[data-product-input],#productLookup'))closeProductLookup()};
  $('#save').onclick=async()=>{const button=$('#save');button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Saving…';try{await save()}catch(error){say('err','Not saved. An unexpected error occurred:',[error.message||String(error)]);scrollTo(0,0)}finally{if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='💾 Save'}}};$('#rev').onclick=review;$('#new').onclick=()=>{openFormView();askDate()};$('#newForm').onclick=()=>{openFormView();askDate()};$('#print').onclick=()=>preview(page,recalc());if($('#close'))$('#close').onclick=backToDetailList;
- $('#form').onclick=e=>{if(e.target.closest('[data-itc-close]'))return closeItcLookup();const sel=e.target.closest('[data-sel]'),low=e.target.closest('[data-l1]');
+ $('#form').onclick=e=>{if(e.target.closest('[data-itc-close]'))return closeItcLookup();const product=e.target.closest('[data-product-option]');if(product&&activeProductInput)return selectProduct(activeProductInput,product.dataset.productOption);const sel=e.target.closest('[data-sel]'),low=e.target.closest('[data-l1]');
   if(sel||low){const r=recalc(),v=sel?r['v'+sel.dataset.sel]:r.l1name;if(!v)return tell('Enter the Qty and a price for every item for at least one Vendor first.');$('#f_selected').value=v;return recalc()}
   const add=e.target.closest('[data-add]'),del=e.target.closest('[data-x]'),restore=e.target.closest('[data-restore-row]'),forever=e.target.closest('[data-delete-row-forever]'),ex=e.target.closest('[data-extra]');
   if(ex)return def.extra[+ex.dataset.extra][2]();
